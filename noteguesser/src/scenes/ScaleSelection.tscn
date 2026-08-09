@@ -1,0 +1,148 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/ScaleSelection.gd" id="1_scaleselection"]
+[ext_resource type="Script" path="res://src/components/LiquidGlassBackground.gd" id="2_bg"]
+
+[node name="ScaleSelection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_scaleselection")
+
+[node name="LiquidGlassBackground" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_bg")
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -240.0
+offset_right = 350.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="MainLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 32
+text = "Select Major Scale"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="MainLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.9, 0.75, 1)
+theme_override_font_sizes/font_size = 16
+text = "The entire exercise notes will belong to this scale"
+horizontal_alignment = 1
+
+[node name="ControlSpacing" type="Control" parent="MainLayout"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="MainLayout"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 5
+
+[node name="C" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "C Major"
+
+[node name="G" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "G Major"
+
+[node name="D" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "D Major"
+
+[node name="A" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "A Major"
+
+[node name="E" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "E Major"
+
+[node name="B" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "B Major"
+
+[node name="FS" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "#F Major"
+
+[node name="CS" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "#C Major"
+
+[node name="F" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "F Major"
+
+[node name="bB" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "bB Major"
+
+[node name="bE" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "bE Major"
+
+[node name="bA" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "bA Major"
+
+[node name="bD" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "bD Major"
+
+[node name="bG" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "bG Major"
+
+[node name="bC" type="Button" parent="MainLayout/GridContainer"]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+text = "bC Major"
+
+[node name="ControlSpacing2" type="Control" parent="MainLayout"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="MainLayout"]
+custom_minimum_size = Vector2(160, 45)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"

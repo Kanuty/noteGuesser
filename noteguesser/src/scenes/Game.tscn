@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/scenes/Game.gd" id="1_game"]
-[ext_resource type="Script" path="res://src/components/NoteStaff.gd" id="2_notestaff"]
+[ext_resource type="Script" path="res://src/components/LiquidGlassBackground.gd" id="2_bg"]
+[ext_resource type="Script" path="res://src/components/NoteStaff.gd" id="3_notestaff"]
 
 [node name="Game" type="Control"]
 layout_mode = 3
@@ -12,14 +13,14 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_game")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="LiquidGlassBackground" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.960784, 0.952941, 0.933333, 1)
+script = ExtResource("2_bg")
 
 [node name="MainLayout" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -37,22 +38,27 @@ alignment = 1
 
 [node name="ProgressLabel" type="Label" parent="MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.121569, 0.121569, 0.121569, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.952941, 0.952941, 0.980392, 1)
+theme_override_font_sizes/font_size = 26
 text = "Question 1 / 10"
 horizontal_alignment = 1
 
-[node name="StaffContainer" type="CenterContainer" parent="MainLayout"]
+[node name="StaffPanel" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(480, 240)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="StaffContainer" type="CenterContainer" parent="MainLayout/StaffPanel"]
 layout_mode = 2
 
-[node name="NoteStaff" type="Control" parent="MainLayout/StaffContainer"]
-custom_minimum_size = Vector2(450, 240)
+[node name="NoteStaff" type="Control" parent="MainLayout/StaffPanel/StaffContainer"]
+custom_minimum_size = Vector2(450, 220)
 layout_mode = 2
-script = ExtResource("2_notestaff")
+script = ExtResource("3_notestaff")
 clef = "G"
 position_val = 0
 accidental = "none"
-line_color = Color(0.121569, 0.121569, 0.121569, 1)
+line_color = Color(0.95, 0.95, 0.98, 1)
 line_spacing = 20.0
 
 [node name="InputContainer" type="VBoxContainer" parent="MainLayout"]
@@ -62,7 +68,7 @@ alignment = 1
 
 [node name="InstructionLabel" type="Label" parent="MainLayout/InputContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.313726, 0.352941, 0.392157, 1)
+theme_override_colors/font_color = Color(0.698039, 0.882353, 0.745098, 1)
 theme_override_font_sizes/font_size = 15
 text = "Rules: Type A, B, C, D, E, F, G.
 For sharp notes answer should start with # (e.g. #F).
@@ -75,21 +81,21 @@ theme_override_constants/separation = 15
 alignment = 1
 
 [node name="LineEdit" type="LineEdit" parent="MainLayout/InputContainer/AnswerLayout"]
-custom_minimum_size = Vector2(200, 45)
+custom_minimum_size = Vector2(240, 45)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-placeholder_text = "Note name..."
+placeholder_text = "Type answer..."
 alignment = 1
-max_length = 6
+max_length = 24
 
 [node name="SubmitButton" type="Button" parent="MainLayout/InputContainer/AnswerLayout"]
-custom_minimum_size = Vector2(100, 45)
+custom_minimum_size = Vector2(110, 45)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Submit"
 
 [node name="FeedbackPanel" type="PanelContainer" parent="MainLayout"]
-custom_minimum_size = Vector2(300, 100)
+custom_minimum_size = Vector2(380, 110)
 layout_mode = 2
 size_flags_horizontal = 4
 
@@ -100,12 +106,12 @@ alignment = 1
 
 [node name="FeedbackLabel" type="Label" parent="MainLayout/FeedbackPanel/FeedbackLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 text = "CORRECT!"
 horizontal_alignment = 1
 
 [node name="NextButton" type="Button" parent="MainLayout/FeedbackPanel/FeedbackLayout"]
-custom_minimum_size = Vector2(120, 35)
+custom_minimum_size = Vector2(130, 35)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Next Note"
+text = "Next Question"

@@ -43,19 +43,30 @@ func display_results() -> void:
 			var staff = NoteStaff.new()
 			staff.custom_minimum_size = Vector2(200, 100)
 			staff.clef = item.clef
+			staff.chord_notes = item.chord_notes # Draws full chord if chord_notes is populated!
 			staff.position_val = item.position
 			staff.accidental = item.accidental
-			staff.line_color = Color(0.12, 0.12, 0.12, 1)
+
+			# Liquidglass visual design for staff inside results list
+			staff.line_color = Color(0.95, 0.95, 0.98, 1) # bright off-white lines
 			staff.line_spacing = 10.0 # Compact spacing for results
 
 			# Details Label
 			var label = Label.new()
-			label.text = "Correct Answer:  %s\nYour Guess:      %s" % [
-				item.correct_answer,
-				item.user_answer if item.user_answer.strip_edges() != "" else "(Empty)"
-			]
-			label.add_theme_color_override("font_color", Color(0.15, 0.15, 0.15, 1))
-			label.add_theme_font_size_override("font_size", 18)
+			if item.has("chord_name") and item.chord_name != "":
+				label.text = "Chord: %s\nCorrect Notes: %s\nYour Guess:   %s" % [
+					item.chord_name,
+					item.correct_answer,
+					item.user_answer if item.user_answer.strip_edges() != "" else "(Empty)"
+				]
+			else:
+				label.text = "Correct Note:  %s\nYour Guess:    %s" % [
+					item.correct_answer,
+					item.user_answer if item.user_answer.strip_edges() != "" else "(Empty)"
+				]
+
+			label.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98, 1))
+			label.add_theme_font_size_override("font_size", 16)
 			label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 			inner_hbox.add_child(staff)

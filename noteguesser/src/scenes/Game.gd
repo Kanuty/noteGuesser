@@ -5,6 +5,7 @@ var showing_feedback: bool = false
 
 @onready var progress_label = $MainLayout/ProgressLabel
 @onready var note_staff = $MainLayout/StaffContainer/NoteStaff
+@onready var instruction_label = $MainLayout/InputContainer/InstructionLabel
 @onready var line_edit = $MainLayout/InputContainer/AnswerLayout/LineEdit
 @onready var submit_button = $MainLayout/InputContainer/AnswerLayout/SubmitButton
 
@@ -25,12 +26,22 @@ func update_question_ui() -> void:
 	if current_question.is_empty():
 		return
 
-	progress_label.text = "Question %d / 10" % (GameManager.current_question_index + 1)
+	progress_label.text = "Question %d / 10  (Scale: %s Major)" % [GameManager.current_question_index + 1, GameManager.current_scale]
 
-	# Update procedural staff properties
-	note_staff.clef = current_question.clef
-	note_staff.position_val = current_question.position
-	note_staff.accidental = current_question.accidental
+	# Handle single note vs chord rendering
+	if GameManager.current_difficulty == "Single":
+		note_staff.chord_notes = []
+		note_staff.clef = current_question.clef
+		note_staff.position_val = current_question.position
+		note_staff.accidental = current_question.accidental
+
+		instruction_label.text = "Rules: Type A, B, C, D, E, F, G.\nFor sharp notes answer should start with # (e.g. #F). For flat notes start with b (e.g. bB)."
+	else:
+		# Chord mode
+		note_staff.clef = current_question.clef
+		note_staff.chord_notes = current_question.chord_notes
+
+		instruction_label.text = "Rules: Identify all 3 notes of the chord.\nType notes separated by spaces or commas (e.g., C E G or C, E, G).\nFor sharps/flats, start with # or b (e.g., #F or bB)."
 
 	# Reset input state
 	line_edit.text = ""
@@ -64,12 +75,21 @@ func _submit_answer(ans: String) -> void:
 	var result = GameManager.submit_answer(ans)
 	feedback_panel.visible = true
 
-	if result.is_correct:
-		feedback_label.text = "CORRECT!"
-		feedback_label.add_theme_color_override("font_color", Color(0.12, 0.53, 0.23, 1))
+	if GameManager.current_difficulty == "Single":
+		if result.is_correct:
+			feedback_label.text = "CORRECT!"
+			feedback_label.add_theme_color_override("font_color", Color(0.2, 0.9, 0.4, 1.0)) # Soft bright green
+		else:
+			feedback_label.text = "INCORRECT!\nThe correct answer was: %s" % result.correct_answer
+			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.3, 0.4, 1.0)) # Soft bright red
 	else:
-		feedback_label.text = "INCORRECT!\nThe correct answer was: %s" % result.correct_answer
-		feedback_label.add_theme_color_override("font_color", Color(0.76, 0.18, 0.18, 1))
+		# Chord feedback revealing the true name of that chord!
+		if result.is_correct:
+			feedback_label.text = "CORRECT!\nYou identified the notes %s,\nwhich form a %s chord!" % [result.correct_answer, result.chord_name]
+			feedback_label.add_theme_color_override("font_color", Color(0.2, 0.9, 0.4, 1.0))
+		else:
+			feedback_label.text = "INCORRECT!\nThe correct notes were: %s\nThese notes form a %s chord." % [result.correct_answer, result.chord_name]
+			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.3, 0.4, 1.0))
 
 	next_button.grab_focus.call_deferred()
 
