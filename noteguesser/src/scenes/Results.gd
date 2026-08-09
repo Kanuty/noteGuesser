@@ -1,5 +1,7 @@
 extends Control
 
+const NoteStaffScript = preload("res://src/components/NoteStaff.gd")
+
 @onready var score_label = $MainLayout/ScoreLabel
 @onready var mistakes_scroll = $MainLayout/ScrollContainer
 @onready var mistakes_container = $MainLayout/ScrollContainer/MistakesContainer
@@ -13,6 +15,8 @@ func _ready() -> void:
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
 
 	display_results()
+
+	apply_classy_theme(self)
 
 func display_results() -> void:
 	var total = GameManager.history.size()
@@ -39,8 +43,9 @@ func display_results() -> void:
 			inner_hbox.add_theme_constant_override("separation", 30)
 			panel.add_child(inner_hbox)
 
-			# Create NoteStaff instance
-			var staff = NoteStaff.new()
+			# Create NoteStaff instance using preloaded script to guarantee reliability
+			var staff = Control.new()
+			staff.set_script(NoteStaffScript)
 			staff.custom_minimum_size = Vector2(200, 100)
 			staff.clef = item.clef
 			staff.chord_notes = item.chord_notes # Draws full chord if chord_notes is populated!
@@ -84,7 +89,22 @@ func display_results() -> void:
 func _on_play_again_pressed() -> void:
 	# Restart with same clef and difficulty
 	GameManager.start_new_game(GameManager.current_clef, GameManager.current_difficulty)
-	get_tree().change_scene_to_file("res://src/scenes/Game.tscn")
+	TransitionManager.fade_to_scene("res://src/scenes/Game.tscn")
 
 func _on_main_menu_pressed() -> void:
-	get_tree().change_scene_to_file("res://src/scenes/MainMenu.tscn")
+	TransitionManager.fade_to_scene("res://src/scenes/MainMenu.tscn")
+
+func apply_classy_theme(node: Node) -> void:
+	var font_title = load("res://src/assets/fonts/Cinzel-Medium.ttf")
+	var font_body = load("res://src/assets/fonts/Montserrat-Medium.ttf")
+
+	if node is Label:
+		if "Title" in node.name or "GameOver" in node.name or "Score" in node.name:
+			node.add_theme_font_override("font", font_title)
+		else:
+			node.add_theme_font_override("font", font_body)
+	elif node is Button or node is LineEdit:
+		node.add_theme_font_override("font", font_body)
+
+	for child in node.get_children():
+		apply_classy_theme(child)

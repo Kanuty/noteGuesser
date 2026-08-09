@@ -4,7 +4,7 @@ var current_question: Dictionary = {}
 var showing_feedback: bool = false
 
 @onready var progress_label = $MainLayout/ProgressLabel
-@onready var note_staff = $MainLayout/StaffContainer/NoteStaff
+@onready var note_staff = $MainLayout/StaffPanel/StaffContainer/NoteStaff
 @onready var instruction_label = $MainLayout/InputContainer/InstructionLabel
 @onready var line_edit = $MainLayout/InputContainer/AnswerLayout/LineEdit
 @onready var submit_button = $MainLayout/InputContainer/AnswerLayout/SubmitButton
@@ -20,6 +20,8 @@ func _ready() -> void:
 
 	feedback_panel.visible = false
 	update_question_ui()
+
+	apply_classy_theme(self)
 
 func update_question_ui() -> void:
 	current_question = GameManager.get_current_question()
@@ -97,4 +99,19 @@ func _on_next_pressed() -> void:
 	if GameManager.advance():
 		update_question_ui()
 	else:
-		get_tree().change_scene_to_file("res://src/scenes/Results.tscn")
+		TransitionManager.fade_to_scene("res://src/scenes/Results.tscn")
+
+func apply_classy_theme(node: Node) -> void:
+	var font_title = load("res://src/assets/fonts/Cinzel-Medium.ttf")
+	var font_body = load("res://src/assets/fonts/Montserrat-Medium.ttf")
+
+	if node is Label:
+		if "Title" in node.name or "GameOver" in node.name or "Progress" in node.name:
+			node.add_theme_font_override("font", font_title)
+		else:
+			node.add_theme_font_override("font", font_body)
+	elif node is Button or node is LineEdit:
+		node.add_theme_font_override("font", font_body)
+
+	for child in node.get_children():
+		apply_classy_theme(child)

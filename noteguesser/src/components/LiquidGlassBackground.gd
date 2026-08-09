@@ -12,6 +12,9 @@ var blob_velocities = []
 var blob_colors = []
 var blob_radii = []
 
+# Time accumulator for smooth pulsing animations
+var time: float = 0.0
+
 func _ready() -> void:
 	# Set anchors to full rect
 	anchor_right = 1.0
@@ -34,6 +37,8 @@ func _ready() -> void:
 		blob_velocities.append(Vector2(cos(angle) * speed, sin(angle) * speed))
 
 func _process(delta: float) -> void:
+	time += delta
+
 	# Update positions and bounce off boundaries
 	var w = size.x if size.x > 0 else 1024.0
 	var h = size.y if size.y > 0 else 600.0
@@ -61,20 +66,23 @@ func _draw() -> void:
 	# 2. Draw procedural soft glow blobs
 	for i in range(blob_positions.size()):
 		var center = blob_positions[i]
-		var radius = blob_radii[i]
+
+		# Smooth pulsing math: breathe the radius by +/- 12% over time
+		var pulse = 1.0 + 0.12 * sin(time * 1.5 + i * 2.0)
+		var radius = blob_radii[i] * pulse
 		var base_color = blob_colors[i]
 
-		# We draw concentric nested circles with fading opacity to simulate a perfect radial gradient
-		var steps = 18
+		# Draw concentric nested circles with fading opacity
+		# Outer edge alpha decays exactly to 0, ensuring ABSOLUTELY ZERO visible borders
+		var steps = 24 # Increased steps for an ultra-smooth blend
 		for step in range(steps):
 			var step_ratio = step / float(steps)
-			var r = radius * (1.0 - step_ratio)
-			# Exponential alpha decay for smoother blending
-			var alpha_factor = pow(step_ratio, 1.8) * base_color.a
+			var r = radius * step_ratio
+			# Quadratic/exponential falloff towards the edge (step_ratio = 1.0)
+			var alpha_factor = pow(1.0 - step_ratio, 2.5) * base_color.a
 			var circle_color = Color(base_color.r, base_color.g, base_color.b, alpha_factor)
 			draw_circle(center, r, circle_color)
 
-	# 3. Glass Overlay: Draws a slightly transparent white border with subtle noise/shimmer if desired
-	# This gives the UI a frosted glass overlay panel feel
+	# 3. Glass Overlay: Frosted-glass panel shimmer
 	var glass_panel_color = Color(1.0, 1.0, 1.0, 0.015)
 	draw_rect(Rect2(0, 0, w, h), glass_panel_color)
