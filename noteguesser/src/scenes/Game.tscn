@@ -1,0 +1,111 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/Game.gd" id="1_game"]
+[ext_resource type="Script" path="res://src/components/NoteStaff.gd" id="2_notestaff"]
+
+[node name="Game" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_game")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.960784, 0.952941, 0.933333, 1)
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 20.0
+offset_right = -30.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="MainLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.121569, 0.121569, 0.121569, 1)
+theme_override_font_sizes/font_size = 28
+text = "Question 1 / 10"
+horizontal_alignment = 1
+
+[node name="StaffContainer" type="CenterContainer" parent="MainLayout"]
+layout_mode = 2
+
+[node name="NoteStaff" type="Control" parent="MainLayout/StaffContainer"]
+custom_minimum_size = Vector2(450, 240)
+layout_mode = 2
+script = ExtResource("2_notestaff")
+clef = "G"
+position_val = 0
+accidental = "none"
+line_color = Color(0.121569, 0.121569, 0.121569, 1)
+line_spacing = 20.0
+
+[node name="InputContainer" type="VBoxContainer" parent="MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="InstructionLabel" type="Label" parent="MainLayout/InputContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.313726, 0.352941, 0.392157, 1)
+theme_override_font_sizes/font_size = 15
+text = "Rules: Type A, B, C, D, E, F, G.
+For sharp notes answer should start with # (e.g. #F).
+For flat notes answer should start with b (e.g. bB)."
+horizontal_alignment = 1
+
+[node name="AnswerLayout" type="HBoxContainer" parent="MainLayout/InputContainer"]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="MainLayout/InputContainer/AnswerLayout"]
+custom_minimum_size = Vector2(200, 45)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+placeholder_text = "Note name..."
+alignment = 1
+max_length = 6
+
+[node name="SubmitButton" type="Button" parent="MainLayout/InputContainer/AnswerLayout"]
+custom_minimum_size = Vector2(100, 45)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Submit"
+
+[node name="FeedbackPanel" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(300, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="FeedbackLayout" type="VBoxContainer" parent="MainLayout/FeedbackPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="FeedbackLabel" type="Label" parent="MainLayout/FeedbackPanel/FeedbackLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "CORRECT!"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="MainLayout/FeedbackPanel/FeedbackLayout"]
+custom_minimum_size = Vector2(120, 35)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Next Note"
