@@ -7,14 +7,20 @@ class_name NoteStaff
 		clef = val
 		queue_redraw()
 
-@export var position_val: int = 0: # staff step position
+@export var position_val: int = 0: # staff step position for single notes
 	set(val):
 		position_val = val
 		queue_redraw()
 
-@export var accidental: String = "none": # "none", "sharp", "flat"
+@export var accidental: String = "none": # "none", "sharp", "flat" for single notes
 	set(val):
 		accidental = val
+		queue_redraw()
+
+# For Chord Mode: Array of Dictionaries, e.g. [{"position": 0, "accidental": "none"}, ...]
+@export var chord_notes: Array = []:
+	set(val):
+		chord_notes = val
 		queue_redraw()
 
 @export var line_color: Color = Color(0.15, 0.15, 0.15):
@@ -73,47 +79,63 @@ func _draw() -> void:
 		# Space 3 (below line 4): Y = center_Y - 0.5 * line_spacing
 		draw_circle(Vector2(dot_X, center_Y - 0.5 * line_spacing), 3.0, line_color)
 
-	# 3. Draw Note Head and Ledger lines
+	# 3. Determine notes to draw
+	var notes_to_draw = []
+	if chord_notes.size() > 0:
+		notes_to_draw = chord_notes
+	else:
+		notes_to_draw = [{"position": position_val, "accidental": accidental}]
+
 	var note_X = left_X + (w - left_X) * 0.6
-	var note_Y = center_Y - position_val * (line_spacing / 2.0)
 
-	# Ledger Lines
-	if position_val <= -6:
-		for i in range(-6, position_val - 1, -2):
-			var ledger_Y = center_Y - i * (line_spacing / 2.0)
-			draw_line(Vector2(note_X - 22, ledger_Y), Vector2(note_X + 22, ledger_Y), line_color, 2.0)
-	elif position_val >= 6:
-		for i in range(6, position_val + 1, 2):
-			var ledger_Y = center_Y - i * (line_spacing / 2.0)
-			draw_line(Vector2(note_X - 22, ledger_Y), Vector2(note_X + 22, ledger_Y), line_color, 2.0)
+	# Draw each note in the chord/single
+	for idx in range(notes_to_draw.size()):
+		var n = notes_to_draw[idx]
+		var n_pos = n.position if n.has("position") else 0
+		var n_acc = n.accidental if n.has("accidental") else "none"
 
-	# Draw Note Head (filled, rotated ellipse)
-	draw_filled_ellipse(Vector2(note_X, note_Y), line_spacing * 0.75, line_spacing * 0.52, -0.35, line_color)
+		var note_Y = center_Y - n_pos * (line_spacing / 2.0)
 
-	# 4. Draw Accidental (Sharp/Flat)
-	var acc_X = note_X - 30.0
-	if accidental == "sharp":
-		# Sharp #
-		# Two vertical lines
-		draw_line(Vector2(acc_X - 4, note_Y - 14), Vector2(acc_X - 4, note_Y + 14), line_color, 2.0)
-		draw_line(Vector2(acc_X + 4, note_Y - 14), Vector2(acc_X + 4, note_Y + 14), line_color, 2.0)
-		# Two horizontal tilted lines
-		draw_line(Vector2(acc_X - 9, note_Y - 4), Vector2(acc_X + 9, note_Y - 7), line_color, 2.5)
-		draw_line(Vector2(acc_X - 9, note_Y + 6), Vector2(acc_X + 9, note_Y + 3), line_color, 2.5)
-	elif accidental == "flat":
-		# Flat b
-		# Vertical stem
-		draw_line(Vector2(acc_X - 5, note_Y - 16), Vector2(acc_X - 5, note_Y + 8), line_color, 2.0)
-		# Loop
-		var loop_points = PackedVector2Array()
-		for i in range(16):
-			var theta = -PI/2 + (i * PI / 15)
-			var dx = 8.0 * cos(theta)
-			var dy = 6.0 * sin(theta)
-			loop_points.append(Vector2(acc_X - 5.0 + dx, note_Y + 1.0 + dy))
-		loop_points.append(Vector2(acc_X - 5.0, note_Y + 7.0))
-		loop_points.append(Vector2(acc_X - 5.0, note_Y - 5.0))
-		draw_polygon(loop_points, [line_color])
+		# Ledger Lines for this specific note
+		if n_pos <= -6:
+			for i in range(-6, n_pos - 1, -2):
+				var ledger_Y = center_Y - i * (line_spacing / 2.0)
+				draw_line(Vector2(note_X - 22, ledger_Y), Vector2(note_X + 22, ledger_Y), line_color, 2.0)
+		elif n_pos >= 6:
+			for i in range(6, n_pos + 1, 2):
+				var ledger_Y = center_Y - i * (line_spacing / 2.0)
+				draw_line(Vector2(note_X - 22, ledger_Y), Vector2(note_X + 22, ledger_Y), line_color, 2.0)
+
+		# Draw Note Head (filled, rotated ellipse)
+		draw_filled_ellipse(Vector2(note_X, note_Y), line_spacing * 0.75, line_spacing * 0.52, -0.35, line_color)
+
+		# Draw Accidental (staggered slightly leftwards on multiple notes to avoid overlaps!)
+		var acc_X = note_X - 30.0
+		if notes_to_draw.size() > 1:
+			acc_X -= (idx % 2) * 14.0
+
+		if n_acc == "sharp":
+			# Sharp #
+			# Two vertical lines
+			draw_line(Vector2(acc_X - 4, note_Y - 14), Vector2(acc_X - 4, note_Y + 14), line_color, 2.0)
+			draw_line(Vector2(acc_X + 4, note_Y - 14), Vector2(acc_X + 4, note_Y + 14), line_color, 2.0)
+			# Two horizontal tilted lines
+			draw_line(Vector2(acc_X - 9, note_Y - 4), Vector2(acc_X + 9, note_Y - 7), line_color, 2.5)
+			draw_line(Vector2(acc_X - 9, note_Y + 6), Vector2(acc_X + 9, note_Y + 3), line_color, 2.5)
+		elif n_acc == "flat":
+			# Flat b
+			# Vertical stem
+			draw_line(Vector2(acc_X - 5, note_Y - 16), Vector2(acc_X - 5, note_Y + 8), line_color, 2.0)
+			# Loop
+			var loop_points = PackedVector2Array()
+			for i in range(16):
+				var theta = -PI/2 + (i * PI / 15)
+				var dx = 8.0 * cos(theta)
+				var dy = 6.0 * sin(theta)
+				loop_points.append(Vector2(acc_X - 5.0 + dx, note_Y + 1.0 + dy))
+			loop_points.append(Vector2(acc_X - 5.0, note_Y + 7.0))
+			loop_points.append(Vector2(acc_X - 5.0, note_Y - 5.0))
+			draw_polygon(loop_points, [line_color])
 
 # Helper to draw a filled rotated ellipse
 func draw_filled_ellipse(center: Vector2, rx: float, ry: float, angle: float, color: Color) -> void:

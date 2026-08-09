@@ -7,11 +7,11 @@ func _ready() -> void:
 
 func _on_g_clef_pressed() -> void:
 	GameManager.current_clef = "G"
-	get_tree().change_scene_to_file("res://src/scenes/DifficultySelection.tscn")
+	get_tree().change_scene_to_file("res://src/scenes/ScaleSelection.tscn")
 
 func _on_f_clef_pressed() -> void:
 	GameManager.current_clef = "F"
-	get_tree().change_scene_to_file("res://src/scenes/DifficultySelection.tscn")
+	get_tree().change_scene_to_file("res://src/scenes/ScaleSelection.tscn")
 
 func _on_back_pressed() -> void:
 	get_tree().change_scene_to_file("res://src/scenes/MainMenu.tscn")
