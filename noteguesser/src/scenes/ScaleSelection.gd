@@ -1,25 +1,23 @@
 extends Control
 
 func _ready() -> void:
-	# Connect back button
 	$MainLayout/BackButton.pressed.connect(_on_back_pressed)
 
-	# Dynamically connect all scale buttons
+	# Dynamically connect all root buttons
 	var grid = $MainLayout/GridContainer
 	for btn in grid.get_children():
 		if btn is Button:
-			btn.pressed.connect(_on_scale_pressed.bind(btn.text))
+			btn.pressed.connect(_on_root_pressed.bind(btn.text))
 
 	apply_classy_theme(self)
 
-func _on_scale_pressed(scale_name: String) -> void:
-	# Extract root name (e.g. "C Major" -> "C", "#F Major" -> "#F")
-	var root = scale_name.split(" ")[0]
-	GameManager.current_scale = root
+func _on_root_pressed(root_name: String) -> void:
+	# Store selected root note
+	GameManager.current_scale = root_name
 	TransitionManager.fade_to_scene("res://src/scenes/DifficultySelection.tscn")
 
 func _on_back_pressed() -> void:
-	TransitionManager.fade_to_scene("res://src/scenes/ClefSelection.tscn")
+	TransitionManager.fade_to_scene("res://src/scenes/ScaleTypeSelection.tscn")
 
 func apply_classy_theme(node: Node) -> void:
 	var font_bold = load("res://src/assets/fonts/Cinzel-Bold.ttf")
@@ -33,6 +31,7 @@ func apply_classy_theme(node: Node) -> void:
 
 func _override_title_fonts(n: Node, font_bold: Font) -> void:
 	if n is Label:
+		n.add_theme_color_override("font_color", Color(0.12, 0.12, 0.14, 1)) # Global graphite coloring!
 		if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
 			n.add_theme_font_override("font", font_bold)
 	for child in n.get_children():

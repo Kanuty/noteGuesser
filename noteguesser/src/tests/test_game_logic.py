@@ -6,26 +6,38 @@ class GameManagerMock:
 	def __init__(self):
 		self.current_clef = "G"
 		self.current_difficulty = "Single"
+		self.current_scale_type = "Major"
 		self.current_scale = "C"
 		self.allow_modifiers = True
 
-		self.scales_data = {
-			"C":  ["C", "D", "E", "F", "G", "A", "B"],
-			"G":  ["G", "A", "B", "C", "D", "E", "#F"],
-			"D":  ["D", "E", "#F", "G", "A", "B", "#C"],
-			"A":  ["A", "B", "#C", "D", "E", "#F", "#G"],
-			"E":  ["E", "#F", "#G", "A", "B", "#C", "#D"],
-			"B":  ["B", "#C", "#D", "E", "#F", "#G", "#A"],
-			"#F": ["#F", "#G", "#A", "B", "#C", "#D", "#E"],
-			"#C": ["#C", "#D", "#E", "#F", "#G", "#A", "#B"],
-			"F":  ["F", "G", "A", "bB", "C", "D", "E"],
-			"bB": ["bB", "C", "D", "bE", "F", "G", "A"],
-			"bE": ["bE", "F", "G", "bA", "bB", "C", "D"],
-			"bA": ["bA", "bB", "C", "bD", "bE", "F", "G"],
-			"bD": ["bD", "bE", "F", "bG", "bA", "bB", "C"],
-			"bG": ["bG", "bA", "bB", "bC", "bD", "bE", "F"],
-			"bC": ["bC", "bD", "bE", "bF", "bG", "bA", "bB"]
+		self.scale_types = {
+			"Major": {
+				"intervals": [0, 2, 4, 5, 7, 9, 11],
+				"category": "Diatonic"
+			},
+			"Natural Minor": {
+				"intervals": [0, 2, 3, 5, 7, 8, 10],
+				"category": "Diatonic"
+			},
+			"Harmonic Minor": {
+				"intervals": [0, 2, 3, 5, 7, 8, 11],
+				"category": "Diatonic"
+			},
+			"Dorian": {
+				"intervals": [0, 2, 3, 5, 7, 9, 10],
+				"category": "Modes of Major"
+			},
+			"Mixolydian": {
+				"intervals": [0, 2, 4, 5, 7, 9, 10],
+				"category": "Modes of Major"
+			}
 		}
+
+		self.root_midi_offsets = {
+			"C": 0, "#C": 1, "bC": 11, "Db": 1, "bD": 1, "D": 2, "#D": 3, "Eb": 3, "bE": 3, "E": 4, "F": 5, "#F": 6, "Gb": 6, "bG": 6, "G": 7, "#G": 8, "Ab": 8, "bA": 8, "A": 9, "#A": 10, "Bb": 10, "bB": 10, "B": 11
+		}
+
+		self.alphabet = ["C", "D", "E", "F", "G", "A", "B"]
 
 	def get_g_clef_letter(self, pos: int) -> str:
 		letters = ["B", "C", "D", "E", "F", "G", "A"]
@@ -47,14 +59,57 @@ class GameManagerMock:
 		else:
 			return self.get_f_clef_letter(pos)
 
+	def get_active_scale_notes(self) -> list:
+		root_offset = self.root_midi_offsets.get(self.current_scale, 0)
+		type_data = self.scale_types.get(self.current_scale_type, self.scale_types["Major"])
+		intervals = type_data["intervals"]
+		notes = []
+
+		root_letter = self.current_scale[1:] if (self.current_scale.startswith("#") or self.current_scale.startswith("b")) else self.current_scale
+		if len(root_letter) > 1:
+			root_letter = root_letter[0]
+
+		root_letter_idx = self.alphabet.index(root_letter)
+
+		for idx in range(len(intervals)):
+			target_semitone = (root_offset + intervals[idx]) % 12
+
+			letter_idx = (root_letter_idx + idx) % 7
+			spelled_letter = self.alphabet[letter_idx]
+
+			natural_offsets = [0, 2, 4, 5, 7, 9, 11]
+			natural_offset = natural_offsets[letter_idx]
+
+			diff = target_semitone - natural_offset
+			if diff < -6:
+				diff += 12
+			elif diff > 6:
+				diff -= 12
+
+			acc_prefix = self.get_accidental_prefix(diff)
+			notes.append(acc_prefix + spelled_letter)
+
+		return notes
+
 	def get_scale_accidental_value_for_letter(self, letter: str) -> int:
-		scale_notes = self.scales_data.get(self.current_scale, self.scales_data["C"])
+		scale_notes = self.get_active_scale_notes()
 		for sn in scale_notes:
-			if sn.startswith("#") and sn[1:] == letter:
-				return 1
-			elif sn.startswith("b") and sn[1:] == letter:
-				return -1
-			elif sn == letter:
+			# Extract letter part of scale note correctly (checking double accidentals first!)
+			sn_letter = sn
+			if sn.startswith("##") or sn.startswith("bb"):
+				sn_letter = sn[2:]
+			elif sn.startswith("#") or sn.startswith("b"):
+				sn_letter = sn[1:]
+
+			if sn_letter == letter:
+				if sn.startswith("##"):
+					return 2
+				elif sn.startswith("#"):
+					return 1
+				elif sn.startswith("bb"):
+					return -2
+				elif sn.startswith("b"):
+					return -1
 				return 0
 		return 0
 
@@ -183,8 +238,27 @@ def run_tests():
 		print(f"  [FAIL] Test 2: {e}")
 		passed = False
 
-	# Test 3: Scale Accidental Value Lookup
+	# Test 3: Scale spelling correctness for modes
 	try:
+		# G Dorian: G, A, Bb, C, D, E, F
+		gm.current_scale_type = "Dorian"
+		gm.current_scale = "G"
+		expected_g_dorian = ["G", "A", "bB", "C", "D", "E", "F"]
+		assert gm.get_active_scale_notes() == expected_g_dorian, f"Expected {expected_g_dorian}, got {gm.get_active_scale_notes()}"
+
+		# D Mixolydian: D, E, #F, G, A, B, C
+		gm.current_scale_type = "Mixolydian"
+		gm.current_scale = "D"
+		expected_d_mixo = ["D", "E", "#F", "G", "A", "B", "C"]
+		assert gm.get_active_scale_notes() == expected_d_mixo, f"Expected {expected_d_mixo}, got {gm.get_active_scale_notes()}"
+		print("  [PASS] Test 3: Scale Spelling Correctness (Diatonic & Modal)")
+	except AssertionError as e:
+		print(f"  [FAIL] Test 3: {e}")
+		passed = False
+
+	# Test 4: Scale Accidental Value Lookup
+	try:
+		gm.current_scale_type = "Major"
 		gm.current_scale = "G"
 		assert gm.get_scale_accidental_value_for_letter("F") == 1, f"Expected 1, got {gm.get_scale_accidental_value_for_letter('F')}"
 		assert gm.get_scale_accidental_value_for_letter("C") == 0, f"Expected 0, got {gm.get_scale_accidental_value_for_letter('C')}"
@@ -192,13 +266,14 @@ def run_tests():
 		gm.current_scale = "bB"
 		assert gm.get_scale_accidental_value_for_letter("B") == -1, f"Expected -1, got {gm.get_scale_accidental_value_for_letter('B')}"
 		assert gm.get_scale_accidental_value_for_letter("E") == -1, f"Expected -1, got {gm.get_scale_accidental_value_for_letter('E')}"
-		print("  [PASS] Test 3: Scale Accidental Value Lookup")
+		print("  [PASS] Test 4: Scale Accidental Value Lookup")
 	except AssertionError as e:
-		print(f"  [FAIL] Test 3: {e}")
+		print(f"  [FAIL] Test 4: {e}")
 		passed = False
 
-	# Test 4: Accidental Accumulation (Modifiers + Scales)
+	# Test 5: Accidental Accumulation (Modifiers + Scales)
 	try:
+		gm.current_scale_type = "Major"
 		gm.current_scale = "G" # F is sharp
 		# 1. Double sharp: sharp modifier on scale sharp note
 		assert gm.get_net_note_name("G", -3, "sharp") == "##F", f"Expected ##F, got {gm.get_net_note_name('G', -3, 'sharp')}"
@@ -212,12 +287,12 @@ def run_tests():
 		assert gm.get_net_note_name("G", 0, "flat") == "bbB", f"Expected bbB, got {gm.get_net_note_name('G', 0, 'flat')}"
 		# 5. Cancel flat to natural: sharp modifier on scale flat note
 		assert gm.get_net_note_name("G", 0, "sharp") == "B", f"Expected B, got {gm.get_net_note_name('G', 0, 'sharp')}"
-		print("  [PASS] Test 4: Accidental Accumulation & Cancellation")
+		print("  [PASS] Test 5: Accidental Accumulation & Cancellation")
 	except AssertionError as e:
-		print(f"  [FAIL] Test 4: {e}")
+		print(f"  [FAIL] Test 5: {e}")
 		passed = False
 
-	# Test 5: Answer normalization parser with double sharps and flats
+	# Test 6: Answer normalization parser with double sharps and flats
 	try:
 		assert gm.normalize_answer("c##") == "##C", f"Expected ##C, got {gm.normalize_answer('c##')}"
 		assert gm.normalize_answer("##c") == "##C", f"Expected ##C, got {gm.normalize_answer('##c')}"
@@ -225,12 +300,12 @@ def run_tests():
 		assert gm.normalize_answer("bbc") == "bbC", f"Expected bbC, got {gm.normalize_answer('bbc')}"
 		assert gm.normalize_answer("bbB") == "bbB", f"Expected bbB, got {gm.normalize_answer('bbB')}"
 		assert gm.normalize_answer("bB") == "bB", f"Expected bB, got {gm.normalize_answer('bB')}"
-		print("  [PASS] Test 5: Answer Normalization Parser")
+		print("  [PASS] Test 6: Answer Normalization Parser")
 	except AssertionError as e:
-		print(f"  [FAIL] Test 5: {e}")
+		print(f"  [FAIL] Test 6: {e}")
 		passed = False
 
-	# Test 6: Custom Split Chord Parsing (No RegEx split dependency)
+	# Test 7: Custom Split Chord Parsing (No RegEx split dependency)
 	try:
 		user_ans_1 = "C, E, G"
 		user_ans_2 = "E/G/C"
@@ -242,13 +317,14 @@ def run_tests():
 		assert gm.parse_chord_tokens(user_ans_2) == expected, f"Expected {expected}, got {gm.parse_chord_tokens(user_ans_2)}"
 		assert gm.parse_chord_tokens(user_ans_3) == expected, f"Expected {expected}, got {gm.parse_chord_tokens(user_ans_3)}"
 		assert gm.parse_chord_tokens(user_ans_4) == expected, f"Expected {expected}, got {gm.parse_chord_tokens(user_ans_4)}"
-		print("  [PASS] Test 6: Non-RegEx Multi-Separator Split Chord Parsing")
+		print("  [PASS] Test 7: Non-RegEx Multi-Separator Split Chord Parsing")
 	except AssertionError as e:
-		print(f"  [FAIL] Test 6: {e}")
+		print(f"  [FAIL] Test 7: {e}")
 		passed = False
 
-	# Test 7: Synthesis frequency generation math
+	# Test 8: Synthesis frequency generation math
 	try:
+		gm.current_scale_type = "Major"
 		gm.current_scale = "C" # C is natural
 		# Middle C (MIDI 60) -> 261.63 Hz
 		freq_c = am.calculate_note_frequency("G", -6, "none")
@@ -258,23 +334,23 @@ def run_tests():
 		# F4 sharp (MIDI 66) -> 369.99 Hz
 		freq_fs = am.calculate_note_frequency("G", -3, "none")
 		assert abs(freq_fs - 369.99) < 0.1, f"Expected F4 sharp ~369.99Hz, got {freq_fs}"
-		print("  [PASS] Test 7: Synthesis Frequency Generation Math")
+		print("  [PASS] Test 8: Synthesis Frequency Generation Math")
 	except AssertionError as e:
-		print(f"  [FAIL] Test 7: {e}")
+		print(f"  [FAIL] Test 8: {e}")
 		passed = False
 
-	# Test 8: Accidental modifiers toggled off (Diatonic scale-only notes)
+	# Test 9: Accidental modifiers toggled off (Diatonic scale-only notes)
 	try:
 		gm.allow_modifiers = False
+		gm.current_scale_type = "Major"
 		gm.current_scale = "B" # Scale contains #C
 
-		# If modifiers are turned off, we force strictly "none" as modifier
 		modifier = "none"
 		note_name = gm.get_net_note_name("G", -6, modifier) # Position -6 is C4 letter, should automatically resolve to #C
 		assert note_name == "#C", f"Expected #C when modifiers are disabled, got {note_name}"
-		print("  [PASS] Test 8: Diatonic-Only Generation (allow_modifiers = False)")
+		print("  [PASS] Test 9: Diatonic-Only Generation (allow_modifiers = False)")
 	except AssertionError as e:
-		print(f"  [FAIL] Test 8: {e}")
+		print(f"  [FAIL] Test 9: {e}")
 		passed = False
 
 	print("-" * 60)

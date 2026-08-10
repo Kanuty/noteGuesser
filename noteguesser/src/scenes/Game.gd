@@ -30,7 +30,7 @@ func update_question_ui() -> void:
 	if current_question.is_empty():
 		return
 
-	progress_label.text = "Question %d / 10  (Scale: %s Major)" % [GameManager.current_question_index + 1, GameManager.current_scale]
+	progress_label.text = "Question %d / 10  (Scale: %s %s)" % [GameManager.current_question_index + 1, GameManager.current_scale, GameManager.current_scale_type]
 
 	# Update key signature scale name
 	note_staff.scale_name = GameManager.current_scale
@@ -94,18 +94,18 @@ func _submit_answer(ans: String) -> void:
 	if GameManager.current_difficulty == "Single":
 		if result.is_correct:
 			feedback_label.text = "CORRECT!"
-			feedback_label.add_theme_color_override("font_color", Color(0.2, 0.9, 0.4, 1.0)) # Soft bright green
+			feedback_label.add_theme_color_override("font_color", Color(0.12, 0.53, 0.23, 1.0)) # Premium forest green
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct answer was: %s" % result.correct_answer
-			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.3, 0.4, 1.0)) # Soft bright red
+			feedback_label.add_theme_color_override("font_color", Color(0.76, 0.18, 0.18, 1.0)) # Premium deep red
 	else:
 		# Chord feedback revealing the true name of that chord!
 		if result.is_correct:
 			feedback_label.text = "CORRECT!\nYou identified the notes %s,\nwhich form a %s chord!" % [result.correct_answer, result.chord_name]
-			feedback_label.add_theme_color_override("font_color", Color(0.2, 0.9, 0.4, 1.0))
+			feedback_label.add_theme_color_override("font_color", Color(0.12, 0.53, 0.23, 1.0))
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct notes were: %s\nThese notes form a %s chord." % [result.correct_answer, result.chord_name]
-			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.3, 0.4, 1.0))
+			feedback_label.add_theme_color_override("font_color", Color(0.76, 0.18, 0.18, 1.0))
 
 	next_button.grab_focus.call_deferred()
 
@@ -127,6 +127,7 @@ func apply_classy_theme(node: Node) -> void:
 
 func _override_title_fonts(n: Node, font_bold: Font) -> void:
 	if n is Label:
+		n.add_theme_color_override("font_color", Color(0.12, 0.12, 0.14, 1)) # Global graphite coloring!
 		if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
 			n.add_theme_font_override("font", font_bold)
 	for child in n.get_children():

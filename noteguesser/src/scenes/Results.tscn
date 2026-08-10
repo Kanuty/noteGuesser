@@ -37,21 +37,21 @@ alignment = 1
 
 [node name="GameOverLabel" type="Label" parent="MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.952941, 0.952941, 0.980392, 1)
+theme_override_colors/font_color = Color(0.121569, 0.121569, 0.141176, 1)
 theme_override_font_sizes/font_size = 38
 text = "Game Over"
 horizontal_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.698039, 0.882353, 0.745098, 1)
+theme_override_colors/font_color = Color(0.121569, 0.121569, 0.141176, 1)
 theme_override_font_sizes/font_size = 28
 text = "Score: 10 / 10 (100%)"
 horizontal_alignment = 1
 
 [node name="MistakesTitleLabel" type="Label" parent="MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_colors/font_color = Color(0.2, 0.2, 0.25, 1)
 theme_override_font_sizes/font_size = 18
 text = "Review of Mistakes (including pictures):"
 horizontal_alignment = 1
@@ -59,7 +59,7 @@ horizontal_alignment = 1
 [node name="NoMistakesLabel" type="Label" parent="MainLayout"]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.9, 0.4, 1)
+theme_override_colors/font_color = Color(0.12, 0.5, 0.2, 1)
 theme_override_font_sizes/font_size = 20
 text = "Perfect! No mistakes made. Fantastic job!"
 horizontal_alignment = 1

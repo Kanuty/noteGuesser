@@ -1,0 +1,195 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/ScaleTypeSelection.gd" id="1_scaletypeselection"]
+[ext_resource type="Script" path="res://src/components/LiquidGlassBackground.gd" id="2_bg"]
+
+[node name="ScaleTypeSelection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_scaletypeselection")
+
+[node name="LiquidGlassBackground" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_bg")
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 20.0
+offset_right = -30.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+
+[node name="HeaderLayout" type="HBoxContainer" parent="MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="MainLayout/HeaderLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.952941, 0.952941, 0.980392, 1)
+theme_override_font_sizes/font_size = 32
+text = "Select Scale Type"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="MainLayout/HeaderLayout"]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Back"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainLayout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 25
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MainLayout/HBoxContainer"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ScaleGrid" type="VBoxContainer" parent="MainLayout/HBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Major" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Major"
+
+[node name="Natural Minor" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Natural Minor"
+
+[node name="Harmonic Minor" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Harmonic Minor"
+
+[node name="Ionian" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Ionian"
+
+[node name="Dorian" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Dorian"
+
+[node name="Phrygian" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Phrygian"
+
+[node name="Lydian" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Lydian"
+
+[node name="Mixolydian" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Mixolydian"
+
+[node name="Aeolian" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Aeolian"
+
+[node name="Locrian" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Locrian"
+
+[node name="Major Pentatonic" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Major Pentatonic"
+
+[node name="Minor Pentatonic" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Minor Pentatonic"
+
+[node name="Major Blues" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Major Blues"
+
+[node name="Minor Blues" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Minor Blues"
+
+[node name="Whole Tone" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Whole Tone"
+
+[node name="Diminished WH" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Diminished W-H"
+
+[node name="Diminished HW" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Diminished H-W"
+
+[node name="Chromatic" type="Button" parent="MainLayout/HBoxContainer/ScrollContainer/ScaleGrid"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Chromatic"
+
+[node name="DescPanel" type="PanelContainer" parent="MainLayout/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainLayout/HBoxContainer/DescPanel"]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="ScaleTitle" type="Label" parent="MainLayout/HBoxContainer/DescPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Major Scale"
+horizontal_alignment = 1
+
+[node name="ScaleCategory" type="Label" parent="MainLayout/HBoxContainer/DescPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.698039, 0.882353, 0.745098, 1)
+theme_override_font_sizes/font_size = 18
+text = "Category: Diatonic"
+horizontal_alignment = 1
+
+[node name="ScaleDesc" type="Label" parent="MainLayout/HBoxContainer/DescPanel/VBoxContainer"]
+custom_minimum_size = Vector2(300, 150)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "The cornerstone of Western music..."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmButton" type="Button" parent="MainLayout/HBoxContainer/DescPanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "Choose Root Note"
