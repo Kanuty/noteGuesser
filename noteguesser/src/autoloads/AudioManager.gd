@@ -39,13 +39,13 @@ var f_midi: Dictionary = {
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-# Dynamic procedural synth: generates sine wave PCM data for list of frequencies
+# Dynamic procedural synth: generates warm acoustic piano-like samples using additive synthesis & exponential decay envelope
 func play_sound(frequencies: Array) -> void:
 	if frequencies.is_empty():
 		return
 
 	var mix_rate = 44100
-	var duration = 1.0
+	var duration = 1.2
 	var num_samples = int(mix_rate * duration)
 	var byte_array = PackedByteArray()
 	byte_array.resize(num_samples * 2) # 16-bit PCM, 2 bytes per sample
@@ -54,21 +54,37 @@ func play_sound(frequencies: Array) -> void:
 	for t in range(num_samples):
 		var time = t / float(mix_rate)
 
-		# Combine sine waves of all frequencies
+		# 1. Piano Envelope: Rapid attack followed by exponential decay
+		var env = 1.0
+		var attack_time = 0.015
+		if time < attack_time:
+			env = time / attack_time
+		else:
+			# Exponential decay
+			env = exp(-2.5 * (time - attack_time))
+
+		# Smooth final fade out to prevent clicks
+		if time > 1.0:
+			var ratio = (time - 1.0) / (duration - 1.0)
+			env *= (1.0 - ratio)
+
+		# 2. Additive Synthesis: Sum up fundamental frequency and higher harmonics to model a physical piano string
 		var val = 0.0
 		for freq in frequencies:
-			val += sin(2.0 * PI * freq * time)
+			# Harmonics weight vector (1.0 f, 0.5 * 2f, 0.25 * 3f, 0.12 * 4f, 0.06 * 5f)
+			var string_sound = 0.0
+			string_sound += sin(2.0 * PI * freq * time) * 1.0
+			string_sound += sin(2.0 * PI * (freq * 2.0) * time) * 0.48
+			string_sound += sin(2.0 * PI * (freq * 3.0) * time) * 0.24
+			string_sound += sin(2.0 * PI * (freq * 4.0) * time) * 0.12
+			string_sound += sin(2.0 * PI * (freq * 5.0) * time) * 0.06
+
+			val += string_sound
 
 		val /= float(frequencies.size())
-
-		# Smooth decay/fade-out at the end to avoid clicks!
-		var fade_start = 0.8
-		if time > fade_start:
-			var ratio = (time - fade_start) / (duration - fade_start)
-			val *= (1.0 - ratio)
+		val *= env
 
 		# Convert to 16-bit signed integer (-32767 to 32767)
-		# Keep comfortable volume
 		var sample_int = int(val * 16000.0)
 		sample_int = clamp(sample_int, -32767, 32767)
 
@@ -77,7 +93,7 @@ func play_sound(frequencies: Array) -> void:
 		byte_array[idx] = sample_int & 0xFF
 		byte_array[idx + 1] = (sample_int >> 8) & 0xFF
 
-	# Instantiate AudioStreamWAV (All caps WAV matching Godot 4)
+	# Instantiate AudioStreamWAV
 	var stream = AudioStreamWAV.new()
 	stream.mix_rate = mix_rate
 	stream.format = AudioStreamWAV.FORMAT_16_BITS

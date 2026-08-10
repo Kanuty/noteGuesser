@@ -7,6 +7,7 @@ class GameManagerMock:
 		self.current_clef = "G"
 		self.current_difficulty = "Single"
 		self.current_scale = "C"
+		self.allow_modifiers = True
 
 		self.scales_data = {
 			"C":  ["C", "D", "E", "F", "G", "A", "B"],
@@ -260,6 +261,20 @@ def run_tests():
 		print("  [PASS] Test 7: Synthesis Frequency Generation Math")
 	except AssertionError as e:
 		print(f"  [FAIL] Test 7: {e}")
+		passed = False
+
+	# Test 8: Accidental modifiers toggled off (Diatonic scale-only notes)
+	try:
+		gm.allow_modifiers = False
+		gm.current_scale = "B" # Scale contains #C
+
+		# If modifiers are turned off, we force strictly "none" as modifier
+		modifier = "none"
+		note_name = gm.get_net_note_name("G", -6, modifier) # Position -6 is C4 letter, should automatically resolve to #C
+		assert note_name == "#C", f"Expected #C when modifiers are disabled, got {note_name}"
+		print("  [PASS] Test 8: Diatonic-Only Generation (allow_modifiers = False)")
+	except AssertionError as e:
+		print(f"  [FAIL] Test 8: {e}")
 		passed = False
 
 	print("-" * 60)

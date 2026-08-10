@@ -40,13 +40,14 @@ func display_results() -> void:
 
 			# Horizontal layout inside the card
 			var inner_hbox = HBoxContainer.new()
-			inner_hbox.add_theme_constant_override("separation", 30)
+			inner_hbox.add_theme_constant_override("separation", 20)
 			panel.add_child(inner_hbox)
 
 			# Create NoteStaff instance using preloaded script to guarantee reliability
 			var staff = Control.new()
 			staff.set_script(NoteStaffScript)
-			staff.custom_minimum_size = Vector2(200, 100)
+			# Wider staff viewport (300px width) to perfectly avoid squashing key signatures like B Major
+			staff.custom_minimum_size = Vector2(300, 110)
 			staff.clef = item.clef
 			staff.scale_name = GameManager.current_scale
 			staff.chord_notes = item.chord_notes # Draws full chord if chord_notes is populated!

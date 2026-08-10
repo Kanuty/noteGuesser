@@ -4,6 +4,7 @@ extends Node
 var current_clef: String = "G" # "G" or "F"
 var current_difficulty: String = "Single" # "Single" or "Chords"
 var current_scale: String = "C" # selected major scale (e.g. C, G, D, #F, bB)
+var allow_modifiers: bool = true # Toggle to include/exclude extra sharps & flats on note heads
 
 var current_question_index: int = 0
 var score: int = 0
@@ -163,9 +164,11 @@ func start_new_game(clef: String, difficulty: String) -> void:
 		for i in range(10):
 			var pos = positions_pool[i % positions_pool.size()]
 
-			# Pick a random modifier to add to the note head: none, sharp, or flat
-			var modifiers = ["none", "sharp", "flat"]
-			var modifier = modifiers[randi() % modifiers.size()]
+			# Pick modifier: if allow_modifiers is disabled, force strictly "none"!
+			var modifier = "none"
+			if allow_modifiers:
+				var modifiers = ["none", "sharp", "flat"]
+				modifier = modifiers[randi() % modifiers.size()]
 
 			var full_note = get_net_note_name(clef, pos, modifier)
 
@@ -190,11 +193,15 @@ func start_new_game(clef: String, difficulty: String) -> void:
 		for i in range(10):
 			var root_pos = positions_pool[i % positions_pool.size()]
 
-			# Generate 3 chord note modifiers
-			var modifiers = ["none", "sharp", "flat"]
-			var mod1 = modifiers[randi() % modifiers.size()]
-			var mod2 = modifiers[randi() % modifiers.size()]
-			var mod3 = modifiers[randi() % modifiers.size()]
+			# Generate 3 chord note modifiers: force strictly "none" if disabled!
+			var mod1 = "none"
+			var mod2 = "none"
+			var mod3 = "none"
+			if allow_modifiers:
+				var modifiers = ["none", "sharp", "flat"]
+				mod1 = modifiers[randi() % modifiers.size()]
+				mod2 = modifiers[randi() % modifiers.size()]
+				mod3 = modifiers[randi() % modifiers.size()]
 
 			var note1 = get_net_note_name(clef, root_pos, mod1)
 			var note2 = get_net_note_name(clef, root_pos + 2, mod2)
@@ -208,8 +215,6 @@ func start_new_game(clef: String, difficulty: String) -> void:
 
 			# Resolve scale degree index of the root note letter in the active scale
 			var scale_notes = scales_data.get(current_scale, scales_data["C"])
-			# Scale notes contains letters with correct accidentals of the scale (e.g. #F)
-			# Find the index that corresponds to note1's base note letter in the scale
 			var root_natural = get_note_letter(clef, root_pos)
 			var root_scale_acc_val = get_scale_accidental_value_for_letter(root_natural)
 			var root_scale_note = get_accidental_prefix(root_scale_acc_val) + root_natural
