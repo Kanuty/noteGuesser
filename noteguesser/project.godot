@@ -18,6 +18,7 @@ run/main_scene="res://src/scenes/MainMenu.tscn"
 [autoload]
 
 GameManager="*res://src/autoloads/GameManager.gd"
+TransitionManager="*res://src/autoloads/TransitionManager.gd"
 
 [display]
 
