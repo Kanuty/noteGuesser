@@ -91,21 +91,25 @@ func _submit_answer(ans: String) -> void:
 	else:
 		AudioManager.play_chord_sound(current_question.clef, current_question.chord_notes)
 
+	# Configure feedback text outlines for absolute legibility
+	feedback_label.add_theme_constant_override("outline_size", 6)
+	feedback_label.add_theme_color_override("outline_color", Color(0.12, 0.12, 0.14, 1.0)) # Dark graphite outline
+
 	if GameManager.current_difficulty == "Single":
 		if result.is_correct:
 			feedback_label.text = "CORRECT!"
-			feedback_label.add_theme_color_override("font_color", Color(0.12, 0.53, 0.23, 1.0)) # Soft bright green
+			feedback_label.add_theme_color_override("font_color", Color(0.1, 0.85, 0.3, 1.0)) # Highly saturated Neon Emerald
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct answer was: %s" % result.correct_answer
-			feedback_label.add_theme_color_override("font_color", Color(0.76, 0.18, 0.18, 1.0)) # Soft bright red
+			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.2, 0.3, 1.0)) # Highly saturated Neon Crimson
 	else:
 		# Chord feedback revealing the true name of that chord!
 		if result.is_correct:
 			feedback_label.text = "CORRECT!\nYou identified the notes %s,\nwhich form a %s chord!" % [result.correct_answer, result.chord_name]
-			feedback_label.add_theme_color_override("font_color", Color(0.12, 0.53, 0.23, 1.0))
+			feedback_label.add_theme_color_override("font_color", Color(0.1, 0.85, 0.3, 1.0))
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct notes were: %s\nThese notes form a %s chord." % [result.correct_answer, result.chord_name]
-			feedback_label.add_theme_color_override("font_color", Color(0.76, 0.18, 0.18, 1.0))
+			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.2, 0.3, 1.0))
 
 	next_button.grab_focus.call_deferred()
 
@@ -155,6 +159,11 @@ func apply_classy_theme(node: Node) -> void:
 	_style_hierarchy_colors(self)
 
 func _style_hierarchy_colors(n: Node) -> void:
+	var dark_graphite = Color(0.12, 0.12, 0.14, 1.0)
+	var paper_cream = Color(0.965, 0.945, 0.905, 1.0)
+	var metallic_gold = Color(0.95, 0.8, 0.4, 1.0)
+	var metallic_silver = Color(0.85, 0.85, 0.9, 1.0)
+
 	if n is Label:
 		var is_on_dark = false
 		var p = n.get_parent()
@@ -164,18 +173,27 @@ func _style_hierarchy_colors(n: Node) -> void:
 				break
 			p = p.get_parent()
 
-		if is_on_dark:
-			if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
-				n.add_theme_color_override("font_color", Color(0.95, 0.8, 0.4, 1.0)) # Warm Metallic Gold
-			else:
-				n.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9, 1.0)) # Metallic Silver
-		else:
-			n.add_theme_color_override("font_color", Color(0.12, 0.12, 0.14, 1.0)) # Dark Graphite
+		var outline_sz = 6 if ("Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name) else 4
+		n.add_theme_constant_override("outline_size", outline_sz)
 
-	elif n is Button:
-		n.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9, 1.0))
-		n.add_theme_color_override("font_hover_color", Color(0.95, 0.8, 0.4, 1.0))
-		n.add_theme_color_override("font_focus_color", Color(0.95, 0.8, 0.4, 1.0))
+		if is_on_dark:
+			n.add_theme_color_override("outline_color", dark_graphite) # Thick dark border around light text
+			if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
+				n.add_theme_color_override("font_color", metallic_gold) # Warm Metallic Gold
+			else:
+				n.add_theme_color_override("font_color", metallic_silver) # Metallic Silver
+		else:
+			n.add_theme_color_override("outline_color", paper_cream) # Thick light border around dark text
+			n.add_theme_color_override("font_color", dark_graphite) # Dark Graphite
+
+	elif n is Button or n is CheckButton:
+		n.add_theme_color_override("font_color", metallic_silver)
+		n.add_theme_color_override("font_hover_color", metallic_gold)
+		n.add_theme_color_override("font_pressed_color", metallic_gold)
+		n.add_theme_color_override("font_focus_color", metallic_silver)
+
+		n.add_theme_constant_override("outline_size", 4)
+		n.add_theme_color_override("outline_color", dark_graphite)
 
 	for child in n.get_children():
 		_style_hierarchy_colors(child)

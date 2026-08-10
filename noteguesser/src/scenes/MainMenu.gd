@@ -52,11 +52,12 @@ func apply_classy_theme(node: Node) -> void:
 	_style_hierarchy_colors(self)
 
 func _style_hierarchy_colors(n: Node) -> void:
+	var dark_graphite = Color(0.12, 0.12, 0.14, 1.0)
+	var paper_cream = Color(0.965, 0.945, 0.905, 1.0)
+	var metallic_gold = Color(0.95, 0.8, 0.4, 1.0)
+	var metallic_silver = Color(0.85, 0.85, 0.9, 1.0)
+
 	if n is Label:
-		# Adaptive contrast check:
-		# Base paper-cream backdrop is extremely light (luminance ~0.94)
-		# So we apply dark graphite font color by default on standard light panels,
-		# and silver/gold on dark panels or accent panels.
 		var is_on_dark = false
 		var p = n.get_parent()
 		while p != null and p != self:
@@ -65,21 +66,27 @@ func _style_hierarchy_colors(n: Node) -> void:
 				break
 			p = p.get_parent()
 
-		if is_on_dark:
-			# Dark background -> Gold/Silver text
-			if "Title" in n.name or "Correct" in n.text or "Score" in n.name:
-				n.add_theme_color_override("font_color", Color(0.95, 0.8, 0.4, 1.0)) # Warm Metallic Gold
-			else:
-				n.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9, 1.0)) # Metallic Silver
-		else:
-			# Light paper-cream background -> Dark Graphite text
-			n.add_theme_color_override("font_color", Color(0.12, 0.12, 0.14, 1.0))
+		var outline_sz = 6 if ("Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name) else 4
+		n.add_theme_constant_override("outline_size", outline_sz)
 
-	elif n is Button:
-		# Style button text to always be classy Silver or Gold on hover/focus
-		n.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9, 1.0)) # Silver text by default
-		n.add_theme_color_override("font_hover_color", Color(0.95, 0.8, 0.4, 1.0)) # Gold text on hover
-		n.add_theme_color_override("font_focus_color", Color(0.95, 0.8, 0.4, 1.0))
+		if is_on_dark:
+			n.add_theme_color_override("outline_color", dark_graphite) # Thick dark border around light text
+			if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
+				n.add_theme_color_override("font_color", metallic_gold) # Warm Metallic Gold
+			else:
+				n.add_theme_color_override("font_color", metallic_silver) # Metallic Silver
+		else:
+			n.add_theme_color_override("outline_color", paper_cream) # Thick light border around dark text
+			n.add_theme_color_override("font_color", dark_graphite) # Dark Graphite
+
+	elif n is Button or n is CheckButton:
+		n.add_theme_color_override("font_color", metallic_silver)
+		n.add_theme_color_override("font_hover_color", metallic_gold)
+		n.add_theme_color_override("font_pressed_color", metallic_gold)
+		n.add_theme_color_override("font_focus_color", metallic_silver)
+
+		n.add_theme_constant_override("outline_size", 4)
+		n.add_theme_color_override("outline_color", dark_graphite)
 
 	for child in n.get_children():
 		_style_hierarchy_colors(child)
