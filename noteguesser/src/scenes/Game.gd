@@ -30,6 +30,9 @@ func update_question_ui() -> void:
 
 	progress_label.text = "Question %d / 10  (Scale: %s Major)" % [GameManager.current_question_index + 1, GameManager.current_scale]
 
+	# Update key signature scale name
+	note_staff.scale_name = GameManager.current_scale
+
 	# Handle single note vs chord rendering
 	if GameManager.current_difficulty == "Single":
 		note_staff.chord_notes = []
@@ -105,13 +108,15 @@ func apply_classy_theme(node: Node) -> void:
 	var font_title = load("res://src/assets/fonts/Cinzel-Medium.ttf")
 	var font_body = load("res://src/assets/fonts/Montserrat-Medium.ttf")
 
-	if node is Label:
-		if "Title" in node.name or "GameOver" in node.name or "Progress" in node.name:
-			node.add_theme_font_override("font", font_title)
-		else:
-			node.add_theme_font_override("font", font_body)
-	elif node is Button or node is LineEdit:
-		node.add_theme_font_override("font", font_body)
+	var theme = Theme.new()
+	theme.default_font = font_body
+	self.theme = theme
 
-	for child in node.get_children():
-		apply_classy_theme(child)
+	_override_title_fonts(self, font_title)
+
+func _override_title_fonts(n: Node, font_title: Font) -> void:
+	if n is Label:
+		if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
+			n.add_theme_font_override("font", font_title)
+	for child in n.get_children():
+		_override_title_fonts(child, font_title)
