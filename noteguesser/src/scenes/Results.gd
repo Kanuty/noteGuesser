@@ -54,8 +54,8 @@ func display_results() -> void:
 			staff.position_val = item.position
 			staff.accidental = item.accidental
 
-			# Liquidglass visual design for staff inside results list
-			staff.line_color = Color(0.95, 0.95, 0.98, 1) # bright off-white lines
+			# Paper-Cream / Graphite visual design for staff inside results list
+			staff.line_color = Color(0.12, 0.12, 0.14, 1) # Dark graphite lines
 			staff.line_spacing = 10.0 # Compact spacing for results
 
 			# Details Label
@@ -72,7 +72,7 @@ func display_results() -> void:
 					item.user_answer if item.user_answer.strip_edges() != "" else "(Empty)"
 				]
 
-			label.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98, 1))
+			label.add_theme_color_override("font_color", Color(0.12, 0.12, 0.14, 1)) # Dark graphite text
 			label.add_theme_font_size_override("font_size", 16)
 			label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -108,6 +108,7 @@ func apply_classy_theme(node: Node) -> void:
 
 func _override_title_fonts(n: Node, font_bold: Font) -> void:
 	if n is Label:
+		n.add_theme_color_override("font_color", Color(0.12, 0.12, 0.14, 1)) # Global graphite coloring!
 		if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name or "Score" in n.name:
 			n.add_theme_font_override("font", font_bold)
 	for child in n.get_children():

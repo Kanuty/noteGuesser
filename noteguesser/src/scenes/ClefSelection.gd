@@ -9,11 +9,11 @@ func _ready() -> void:
 
 func _on_g_clef_pressed() -> void:
 	GameManager.current_clef = "G"
-	TransitionManager.fade_to_scene("res://src/scenes/ScaleSelection.tscn")
+	TransitionManager.fade_to_scene("res://src/scenes/ScaleTypeSelection.tscn")
 
 func _on_f_clef_pressed() -> void:
 	GameManager.current_clef = "F"
-	TransitionManager.fade_to_scene("res://src/scenes/ScaleSelection.tscn")
+	TransitionManager.fade_to_scene("res://src/scenes/ScaleTypeSelection.tscn")
 
 func _on_back_pressed() -> void:
 	TransitionManager.fade_to_scene("res://src/scenes/MainMenu.tscn")
@@ -30,6 +30,7 @@ func apply_classy_theme(node: Node) -> void:
 
 func _override_title_fonts(n: Node, font_bold: Font) -> void:
 	if n is Label:
+		n.add_theme_color_override("font_color", Color(0.12, 0.12, 0.14, 1)) # Global graphite coloring!
 		if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
 			n.add_theme_font_override("font", font_bold)
 	for child in n.get_children():

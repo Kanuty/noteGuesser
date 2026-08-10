@@ -110,23 +110,11 @@ func play_sound(frequencies: Array) -> void:
 	# Auto-destroy player on finish
 	player.finished.connect(func(): player.queue_free())
 
-# Resolve scale accidental value: -1 for flat, 1 for sharp, 0 for none
-func get_scale_acc_val(scale_name: String, letter: String) -> int:
-	var scale_notes = GameManager.scales_data.get(scale_name, GameManager.scales_data["C"])
-	for sn in scale_notes:
-		if sn.begins_with("#") and sn.substr(1) == letter:
-			return 1
-		elif sn.begins_with("b") and sn.substr(1) == letter:
-			return -1
-		elif sn == letter:
-			return 0
-	return 0
-
 # Play sound of a single note
 func play_note_sound(clef: String, pos: int, modifier: String) -> void:
 	var midi_base = g_midi.get(pos, 60) if clef == "G" else f_midi.get(pos, 60)
 	var natural_letter = GameManager.get_note_letter(clef, pos)
-	var scale_acc = get_scale_acc_val(GameManager.current_scale, natural_letter)
+	var scale_acc = GameManager.get_scale_accidental_value_for_letter(natural_letter)
 
 	var mod_val = 0
 	if modifier == "sharp":
@@ -148,7 +136,7 @@ func play_chord_sound(clef: String, chord_notes: Array) -> void:
 
 		var midi_base = g_midi.get(n_pos, 60) if clef == "G" else f_midi.get(n_pos, 60)
 		var natural_letter = GameManager.get_note_letter(clef, n_pos)
-		var scale_acc = get_scale_acc_val(GameManager.current_scale, natural_letter)
+		var scale_acc = GameManager.get_scale_accidental_value_for_letter(natural_letter)
 
 		var mod_val = 0
 		if n_acc == "sharp":

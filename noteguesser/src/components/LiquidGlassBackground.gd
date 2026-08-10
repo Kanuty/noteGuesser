@@ -1,10 +1,10 @@
 extends Control
 class_name LiquidGlassBackground
 
-# Colors for our liquidglass glowing blobs
-var color_purple = Color(0.65, 0.15, 0.9, 0.12)
-var color_green = Color(0.15, 0.85, 0.4, 0.10)
-var color_teal = Color(0.1, 0.7, 0.8, 0.08)
+# Colors for our high-class paper-cream, graphite, and silver theme
+var color_graphite = Color(0.20, 0.20, 0.24, 0.055) # Soft charcoal graphite shadow
+var color_silver = Color(0.68, 0.70, 0.74, 0.05)    # Elegant cool metallic silver
+var color_paper_light = Color(1.0, 0.99, 0.97, 0.08) # Warm glowing paper highlights
 
 # Blob positions and velocities
 var blob_positions = []
@@ -16,13 +16,12 @@ var blob_radii = []
 var time: float = 0.0
 
 func _ready() -> void:
-	# Set anchors to full rect
 	anchor_right = 1.0
 	anchor_bottom = 1.0
 
 	# Initialize 4 glowing blobs
-	blob_colors = [color_purple, color_green, color_teal, color_purple]
-	blob_radii = [250.0, 220.0, 180.0, 200.0]
+	blob_colors = [color_graphite, color_silver, color_paper_light, color_graphite]
+	blob_radii = [260.0, 210.0, 190.0, 240.0]
 
 	# Initial random positions
 	randomize()
@@ -33,7 +32,7 @@ func _ready() -> void:
 
 		# Small velocities
 		var angle = randf() * 2.0 * PI
-		var speed = 15.0 + randf() * 15.0
+		var speed = 12.0 + randf() * 12.0
 		blob_velocities.append(Vector2(cos(angle) * speed, sin(angle) * speed))
 
 func _process(delta: float) -> void:
@@ -60,29 +59,27 @@ func _draw() -> void:
 	var w = size.x
 	var h = size.y
 
-	# 1. Base dark background (deep dark royal purple/blue)
-	draw_rect(Rect2(0, 0, w, h), Color(0.06, 0.03, 0.12, 1.0))
+	# 1. Base dark background (Warm luxury paper cream backdrop)
+	draw_rect(Rect2(0, 0, w, h), Color(0.965, 0.945, 0.905, 1.0))
 
-	# 2. Draw procedural soft glow blobs
+	# 2. Draw procedural soft glow blobs (charcoal, silver, paper highlights)
 	for i in range(blob_positions.size()):
 		var center = blob_positions[i]
 
-		# Smooth pulsing math: breathe the radius by +/- 12% over time
-		var pulse = 1.0 + 0.12 * sin(time * 1.5 + i * 2.0)
+		# Smooth pulsing math: breathe the radius by +/- 10% over time
+		var pulse = 1.0 + 0.10 * sin(time * 1.3 + i * 2.0)
 		var radius = blob_radii[i] * pulse
 		var base_color = blob_colors[i]
 
-		# Draw concentric nested circles with fading opacity
-		# Outer edge alpha decays exactly to 0, ensuring ABSOLUTELY ZERO visible borders
-		var steps = 24 # Increased steps for an ultra-smooth blend
+		# Draw concentric nested circles with quadratic decay
+		var steps = 24
 		for step in range(steps):
 			var step_ratio = step / float(steps)
 			var r = radius * step_ratio
-			# Quadratic/exponential falloff towards the edge (step_ratio = 1.0)
 			var alpha_factor = pow(1.0 - step_ratio, 2.5) * base_color.a
 			var circle_color = Color(base_color.r, base_color.g, base_color.b, alpha_factor)
 			draw_circle(center, r, circle_color)
 
-	# 3. Glass Overlay: Frosted-glass panel shimmer
-	var glass_panel_color = Color(1.0, 1.0, 1.0, 0.015)
+	# 3. Glass Overlay: Shimmer overlay
+	var glass_panel_color = Color(1.0, 1.0, 1.0, 0.01)
 	draw_rect(Rect2(0, 0, w, h), glass_panel_color)

@@ -39,16 +39,16 @@ alignment = 1
 
 [node name="TitleLabel" type="Label" parent="MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.95, 0.98, 1)
+theme_override_colors/font_color = Color(0.121569, 0.121569, 0.141176, 1)
 theme_override_font_sizes/font_size = 32
-text = "Select Major Scale"
+text = "Select Root Note"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.9, 0.75, 1)
+theme_override_colors/font_color = Color(0.2, 0.2, 0.25, 1)
 theme_override_font_sizes/font_size = 16
-text = "The entire exercise notes will belong to this scale"
+text = "The scale will start on this root tone"
 horizontal_alignment = 1
 
 [node name="ControlSpacing" type="Control" parent="MainLayout"]
@@ -65,77 +65,77 @@ columns = 5
 [node name="C" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "C Major"
+text = "C"
 
 [node name="G" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "G Major"
+text = "G"
 
 [node name="D" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "D Major"
+text = "D"
 
 [node name="A" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "A Major"
+text = "A"
 
 [node name="E" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "E Major"
+text = "E"
 
 [node name="B" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "B Major"
+text = "B"
 
 [node name="FS" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "#F Major"
+text = "#F"
 
 [node name="CS" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "#C Major"
+text = "#C"
 
 [node name="F" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "F Major"
+text = "F"
 
 [node name="bB" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "bB Major"
+text = "bB"
 
 [node name="bE" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "bE Major"
+text = "bE"
 
 [node name="bA" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "bA Major"
+text = "bA"
 
 [node name="bD" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "bD Major"
+text = "bD"
 
 [node name="bG" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "bG Major"
+text = "bG"
 
 [node name="bC" type="Button" parent="MainLayout/GridContainer"]
 custom_minimum_size = Vector2(120, 45)
 layout_mode = 2
-text = "bC Major"
+text = "bC"
 
 [node name="ControlSpacing2" type="Control" parent="MainLayout"]
 custom_minimum_size = Vector2(0, 10)
