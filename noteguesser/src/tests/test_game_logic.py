@@ -125,9 +125,34 @@ class GameManagerMock:
 		normalized_tokens.sort()
 		return normalized_tokens
 
+class AudioManagerMock:
+	def __init__(self, gm_mock):
+		self.gm = gm_mock
+		self.g_midi = {
+			-6: 60, # Middle C
+			-3: 65, # F4
+			 0: 71, # B4
+		}
+
+	def calculate_note_frequency(self, clef: str, pos: int, modifier: str) -> float:
+		midi_base = self.g_midi.get(pos, 60)
+		natural_letter = self.gm.get_note_letter(clef, pos)
+		scale_acc = self.gm.get_scale_accidental_value_for_letter(natural_letter)
+
+		mod_val = 0
+		if modifier == "sharp":
+			mod_val = 1
+		elif modifier == "flat":
+			mod_val = -1
+
+		target_midi = midi_base + scale_acc + mod_val
+		freq = 440.0 * ((2.0) ** ((target_midi - 69.0) / 12.0))
+		return freq
+
 # --- Unit Test Suite ---
 def run_tests():
 	gm = GameManagerMock()
+	am = AudioManagerMock(gm)
 
 	print("=" * 60)
 	print("RUNNING MUSIC NOTE GUESSER GAME LOGIC UNIT TESTS (IN-REPO)")
@@ -219,6 +244,22 @@ def run_tests():
 		print("  [PASS] Test 6: Non-RegEx Multi-Separator Split Chord Parsing")
 	except AssertionError as e:
 		print(f"  [FAIL] Test 6: {e}")
+		passed = False
+
+	# Test 7: Synthesis frequency generation math
+	try:
+		gm.current_scale = "C" # C is natural
+		# Middle C (MIDI 60) -> 261.63 Hz
+		freq_c = am.calculate_note_frequency("G", -6, "none")
+		assert abs(freq_c - 261.63) < 0.1, f"Expected Middle C ~261.63Hz, got {freq_c}"
+
+		gm.current_scale = "G" # F is sharp (MIDI 65 + 1 = 66)
+		# F4 sharp (MIDI 66) -> 369.99 Hz
+		freq_fs = am.calculate_note_frequency("G", -3, "none")
+		assert abs(freq_fs - 369.99) < 0.1, f"Expected F4 sharp ~369.99Hz, got {freq_fs}"
+		print("  [PASS] Test 7: Synthesis Frequency Generation Math")
+	except AssertionError as e:
+		print(f"  [FAIL] Test 7: {e}")
 		passed = False
 
 	print("-" * 60)

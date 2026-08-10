@@ -3,7 +3,8 @@ extends Control
 var current_question: Dictionary = {}
 var showing_feedback: bool = false
 
-@onready var progress_label = $MainLayout/ProgressLabel
+@onready var progress_label = $MainLayout/HeaderLayout/ProgressLabel
+@onready var exit_button = $MainLayout/HeaderLayout/ExitButton
 @onready var note_staff = $MainLayout/StaffPanel/StaffContainer/NoteStaff
 @onready var instruction_label = $MainLayout/InputContainer/InstructionLabel
 @onready var line_edit = $MainLayout/InputContainer/AnswerLayout/LineEdit
@@ -17,6 +18,7 @@ func _ready() -> void:
 	submit_button.pressed.connect(_on_submit_pressed)
 	line_edit.text_submitted.connect(_on_text_submitted)
 	next_button.pressed.connect(_on_next_pressed)
+	exit_button.pressed.connect(_on_exit_pressed)
 
 	feedback_panel.visible = false
 	update_question_ui()
@@ -69,6 +71,9 @@ func _on_text_submitted(text: String) -> void:
 	else:
 		_submit_answer(text)
 
+func _on_exit_pressed() -> void:
+	TransitionManager.fade_to_scene("res://src/scenes/MainMenu.tscn")
+
 func _submit_answer(ans: String) -> void:
 	if ans.strip_edges() == "":
 		return
@@ -79,6 +84,12 @@ func _submit_answer(ans: String) -> void:
 
 	var result = GameManager.submit_answer(ans)
 	feedback_panel.visible = true
+
+	# Play the correct musical notes procedurally!
+	if GameManager.current_difficulty == "Single":
+		AudioManager.play_note_sound(current_question.clef, current_question.position, current_question.accidental)
+	else:
+		AudioManager.play_chord_sound(current_question.clef, current_question.chord_notes)
 
 	if GameManager.current_difficulty == "Single":
 		if result.is_correct:
@@ -105,18 +116,18 @@ func _on_next_pressed() -> void:
 		TransitionManager.fade_to_scene("res://src/scenes/Results.tscn")
 
 func apply_classy_theme(node: Node) -> void:
-	var font_title = load("res://src/assets/fonts/Cinzel-Medium.ttf")
-	var font_body = load("res://src/assets/fonts/Montserrat-Medium.ttf")
+	var font_bold = load("res://src/assets/fonts/Cinzel-Bold.ttf")
+	var font_regular = load("res://src/assets/fonts/Cinzel-Regular.ttf")
 
 	var theme = Theme.new()
-	theme.default_font = font_body
+	theme.default_font = font_regular
 	self.theme = theme
 
-	_override_title_fonts(self, font_title)
+	_override_title_fonts(self, font_bold)
 
-func _override_title_fonts(n: Node, font_title: Font) -> void:
+func _override_title_fonts(n: Node, font_bold: Font) -> void:
 	if n is Label:
 		if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
-			n.add_theme_font_override("font", font_title)
+			n.add_theme_font_override("font", font_bold)
 	for child in n.get_children():
-		_override_title_fonts(child, font_title)
+		_override_title_fonts(child, font_bold)
