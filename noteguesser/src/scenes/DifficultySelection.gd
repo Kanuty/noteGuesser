@@ -5,6 +5,10 @@ func _ready() -> void:
 	$CenterContainer/VBoxContainer/ChordsButton.pressed.connect(_on_chords_pressed)
 	$CenterContainer/VBoxContainer/BackButton.pressed.connect(_on_back_pressed)
 
+	var toggle = $CenterContainer/VBoxContainer/ModifiersToggle
+	toggle.button_pressed = GameManager.allow_modifiers
+	toggle.toggled.connect(_on_toggle_toggled)
+
 	apply_classy_theme(self)
 
 func _on_single_pressed() -> void:
@@ -17,6 +21,9 @@ func _on_chords_pressed() -> void:
 
 func _on_back_pressed() -> void:
 	TransitionManager.fade_to_scene("res://src/scenes/ScaleSelection.tscn")
+
+func _on_toggle_toggled(pressed: bool) -> void:
+	GameManager.allow_modifiers = pressed
 
 func apply_classy_theme(node: Node) -> void:
 	var font_bold = load("res://src/assets/fonts/Cinzel-Bold.ttf")
