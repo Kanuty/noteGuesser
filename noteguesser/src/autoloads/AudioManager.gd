@@ -77,12 +77,12 @@ func play_sound(frequencies: Array) -> void:
 		byte_array[idx] = sample_int & 0xFF
 		byte_array[idx + 1] = (sample_int >> 8) & 0xFF
 
-	# Instantiate AudioStreamWav
-	var stream = AudioStreamWav.new()
+	# Instantiate AudioStreamWAV (All caps WAV matching Godot 4)
+	var stream = AudioStreamWAV.new()
 	stream.mix_rate = mix_rate
-	stream.format = AudioStreamWav.FORMAT_16_BITS
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.stereo = false
-	stream.loop_mode = AudioStreamWav.LOOP_DISABLED
+	stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 	stream.data = byte_array
 
 	# Create stream player
