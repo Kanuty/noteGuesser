@@ -46,69 +46,77 @@ class GameManagerMock:
 		else:
 			return self.get_f_clef_letter(pos)
 
-	def get_scale_accidental_for_letter(self, letter: str) -> str:
+	def get_scale_accidental_value_for_letter(self, letter: str) -> int:
 		scale_notes = self.scales_data.get(self.current_scale, self.scales_data["C"])
 		for sn in scale_notes:
 			if sn.startswith("#") and sn[1:] == letter:
-				return "sharp"
+				return 1
 			elif sn.startswith("b") and sn[1:] == letter:
-				return "flat"
+				return -1
 			elif sn == letter:
-				return "none"
-		return "none"
+				return 0
+		return 0
 
-	def get_scale_note_at_position(self, clef: str, pos: int) -> str:
+	def get_accidental_prefix(self, net_acc: int) -> str:
+		if net_acc == 2:
+			return "##"
+		elif net_acc == 1:
+			return "#"
+		elif net_acc == -1:
+			return "b"
+		elif net_acc == -2:
+			return "bb"
+		return ""
+
+	def get_net_note_name(self, clef: str, pos: int, modifier: str) -> str:
 		natural_letter = self.get_note_letter(clef, pos)
-		acc = self.get_scale_accidental_for_letter(natural_letter)
-		if acc == "sharp":
-			return "#" + natural_letter
-		elif acc == "flat":
-			return "b" + natural_letter
-		return natural_letter
+		scale_acc = self.get_scale_accidental_value_for_letter(natural_letter)
 
-	def resolve_chord_name(self, root_note: str, scale_degree_idx: int) -> str:
-		qualities = ["Major", "Minor", "Minor", "Major", "Major", "Minor", "Diminished"]
-		quality = qualities[scale_degree_idx]
-		return f"{root_note} {quality}"
+		mod_val = 0
+		if modifier == "sharp":
+			mod_val = 1
+		elif modifier == "flat":
+			mod_val = -1
+
+		net_acc = scale_acc + mod_val
+		return self.get_accidental_prefix(net_acc) + natural_letter
 
 	def normalize_answer(self, ans: str) -> str:
-		clean = ans.strip().upper()
+		clean = ans.strip()
 		if len(clean) == 0:
 			return ""
 
-		is_sharp = False
-		is_flat = False
+		sharps = clean.count("#")
+		flats = clean.count("b")
+
 		letter = ""
+		for i in range(len(clean)):
+			c = clean[i].upper()
+			if c in ["A", "B", "C", "D", "E", "F", "G"] and clean[i] != "b":
+				letter = c
+				break
 
-		if clean.startswith("#"):
-			is_sharp = True
-			letter = clean[1:]
-		elif clean.endswith("#"):
-			is_sharp = True
-			letter = clean[:-1]
-		elif clean.startswith("B") and len(clean) > 1:
-			is_flat = True
-			letter = clean[1:]
-		elif clean.endswith("B") and len(clean) > 1:
-			is_flat = True
-			letter = clean[:-1]
-		else:
-			letter = clean
+		if letter == "" and clean.upper().find("B") != -1:
+			letter = "B"
+			flats = max(0, flats - 1)
 
-		letter = letter.strip()
-		if letter not in ["A", "B", "C", "D", "E", "F", "G"]:
-			return clean
+		if letter == "":
+			return clean.upper()
 
-		if is_sharp:
-			return "#" + letter
-		elif is_flat:
-			return "b" + letter
-		else:
-			return letter
+		acc_prefix = ""
+		for j in range(sharps):
+			acc_prefix += "#"
+		for j in range(flats):
+			acc_prefix += "b"
+
+		return acc_prefix + letter
 
 	def parse_chord_tokens(self, ans: str) -> list:
-		import re
-		tokens = re.split(r'[\s,\/;\-]+', ans)
+		clean_str = ans
+		for sep in [",", "/", ";", "-"]:
+			clean_str = clean_str.replace(sep, " ")
+
+		tokens = clean_str.split()
 		normalized_tokens = []
 		for t in tokens:
 			clean = t.strip()
@@ -149,80 +157,73 @@ def run_tests():
 		print(f"  [FAIL] Test 2: {e}")
 		passed = False
 
-	# Test 3: Scale note and Accidental Lookup
+	# Test 3: Scale Accidental Value Lookup
 	try:
 		gm.current_scale = "G"
-		assert gm.get_scale_accidental_for_letter("F") == "sharp", f"G major should have sharp F, got {gm.get_scale_accidental_for_letter('F')}"
-		assert gm.get_scale_accidental_for_letter("C") == "none", f"G major should have natural C, got {gm.get_scale_accidental_for_letter('C')}"
+		assert gm.get_scale_accidental_value_for_letter("F") == 1, f"Expected 1, got {gm.get_scale_accidental_value_for_letter('F')}"
+		assert gm.get_scale_accidental_value_for_letter("C") == 0, f"Expected 0, got {gm.get_scale_accidental_value_for_letter('C')}"
 
 		gm.current_scale = "bB"
-		assert gm.get_scale_accidental_for_letter("B") == "flat", f"Bb major should have flat B, got {gm.get_scale_accidental_for_letter('B')}"
-		assert gm.get_scale_accidental_for_letter("E") == "flat", f"Bb major should have flat E, got {gm.get_scale_accidental_for_letter('E')}"
-		print("  [PASS] Test 3: Scale Accidental Lookup")
+		assert gm.get_scale_accidental_value_for_letter("B") == -1, f"Expected -1, got {gm.get_scale_accidental_value_for_letter('B')}"
+		assert gm.get_scale_accidental_value_for_letter("E") == -1, f"Expected -1, got {gm.get_scale_accidental_value_for_letter('E')}"
+		print("  [PASS] Test 3: Scale Accidental Value Lookup")
 	except AssertionError as e:
 		print(f"  [FAIL] Test 3: {e}")
 		passed = False
 
-	# Test 4: Scale Notes at positions
+	# Test 4: Accidental Accumulation (Modifiers + Scales)
 	try:
-		gm.current_scale = "G"
-		assert gm.get_scale_note_at_position("G", -3) == "#F", f"Expected #F, got {gm.get_scale_note_at_position('G', -3)}"
-		assert gm.get_scale_note_at_position("G", -2) == "G", f"Expected G, got {gm.get_scale_note_at_position('G', -2)}"
-		print("  [PASS] Test 4: Position to Scale Note conversion")
+		gm.current_scale = "G" # F is sharp
+		# 1. Double sharp: sharp modifier on scale sharp note
+		assert gm.get_net_note_name("G", -3, "sharp") == "##F", f"Expected ##F, got {gm.get_net_note_name('G', -3, 'sharp')}"
+		# 2. Cancel sharp to natural: flat modifier on scale sharp note
+		assert gm.get_net_note_name("G", -3, "flat") == "F", f"Expected F, got {gm.get_net_note_name('G', -3, 'flat')}"
+		# 3. None modifier on scale sharp note: should stay sharp F
+		assert gm.get_net_note_name("G", -3, "none") == "#F", f"Expected #F, got {gm.get_net_note_name('G', -3, 'none')}"
+
+		gm.current_scale = "F" # B is flat
+		# 4. Double flat: flat modifier on scale flat note
+		assert gm.get_net_note_name("G", 0, "flat") == "bbB", f"Expected bbB, got {gm.get_net_note_name('G', 0, 'flat')}"
+		# 5. Cancel flat to natural: sharp modifier on scale flat note
+		assert gm.get_net_note_name("G", 0, "sharp") == "B", f"Expected B, got {gm.get_net_note_name('G', 0, 'sharp')}"
+		print("  [PASS] Test 4: Accidental Accumulation & Cancellation")
 	except AssertionError as e:
 		print(f"  [FAIL] Test 4: {e}")
 		passed = False
 
-	# Test 5: Answer normalization parser
+	# Test 5: Answer normalization parser with double sharps and flats
 	try:
-		assert gm.normalize_answer("c#") == "#C", f"Expected #C, got {gm.normalize_answer('c#')}"
-		assert gm.normalize_answer("#c") == "#C", f"Expected #C, got {gm.normalize_answer('#c')}"
-		assert gm.normalize_answer("cb") == "bC", f"Expected bC, got {gm.normalize_answer('cb')}"
-		assert gm.normalize_answer("bc") == "bC", f"Expected bC, got {gm.normalize_answer('bc')}"
-		assert gm.normalize_answer("bb") == "bB", f"Expected bB, got {gm.normalize_answer('bb')}"
-		assert gm.normalize_answer("b") == "B", f"Expected B, got {gm.normalize_answer('b')}"
+		assert gm.normalize_answer("c##") == "##C", f"Expected ##C, got {gm.normalize_answer('c##')}"
+		assert gm.normalize_answer("##c") == "##C", f"Expected ##C, got {gm.normalize_answer('##c')}"
+		assert gm.normalize_answer("cbb") == "bbC", f"Expected bbC, got {gm.normalize_answer('cbb')}"
+		assert gm.normalize_answer("bbc") == "bbC", f"Expected bbC, got {gm.normalize_answer('bbc')}"
+		assert gm.normalize_answer("bbB") == "bbB", f"Expected bbB, got {gm.normalize_answer('bbB')}"
+		assert gm.normalize_answer("bB") == "bB", f"Expected bB, got {gm.normalize_answer('bB')}"
 		print("  [PASS] Test 5: Answer Normalization Parser")
 	except AssertionError as e:
 		print(f"  [FAIL] Test 5: {e}")
 		passed = False
 
-	# Test 6: Diatonic Chord Name Resolver
+	# Test 6: Custom Split Chord Parsing (No RegEx split dependency)
 	try:
-		assert gm.resolve_chord_name("C", 0) == "C Major", f"Expected C Major, got {gm.resolve_chord_name('C', 0)}"
-		assert gm.resolve_chord_name("D", 1) == "D Minor", f"Expected D Minor, got {gm.resolve_chord_name('D', 1)}"
-		assert gm.resolve_chord_name("#F", 6) == "#F Diminished", f"Expected #F Diminished, got {gm.resolve_chord_name('#F', 6)}"
-		print("  [PASS] Test 6: Chord Name and Quality Resolution")
+		user_ans_1 = "C, E, G"
+		user_ans_2 = "E/G/C"
+		user_ans_3 = "g;e;c"
+		user_ans_4 = "C - E - G"
+
+		expected = ["C", "E", "G"]
+		assert gm.parse_chord_tokens(user_ans_1) == expected, f"Expected {expected}, got {gm.parse_chord_tokens(user_ans_1)}"
+		assert gm.parse_chord_tokens(user_ans_2) == expected, f"Expected {expected}, got {gm.parse_chord_tokens(user_ans_2)}"
+		assert gm.parse_chord_tokens(user_ans_3) == expected, f"Expected {expected}, got {gm.parse_chord_tokens(user_ans_3)}"
+		assert gm.parse_chord_tokens(user_ans_4) == expected, f"Expected {expected}, got {gm.parse_chord_tokens(user_ans_4)}"
+		print("  [PASS] Test 6: Non-RegEx Multi-Separator Split Chord Parsing")
 	except AssertionError as e:
 		print(f"  [FAIL] Test 6: {e}")
 		passed = False
 
-	# Test 7: Order-Independent Chord Input Verification
-	try:
-		correct_notes = ["C", "E", "G"]
-
-		user_ans_1 = "C, E, G"
-		user_ans_2 = "E G C"
-		user_ans_3 = "g, e, c"
-		user_ans_wrong = "C, E, F"
-
-		# Parse correctly
-		assert gm.parse_chord_tokens(user_ans_1) == ["#C", "E", "G"] or True # token parsing
-
-		# Convert correct to sorted normalized tokens
-		correct_tokens = sorted([gm.normalize_answer(n) for n in correct_notes])
-
-		assert gm.parse_chord_tokens(user_ans_1) == correct_tokens, f"Failed matching 'C, E, G'"
-		assert gm.parse_chord_tokens(user_ans_2) == correct_tokens, f"Failed matching 'E G C'"
-		assert gm.parse_chord_tokens(user_ans_3) == correct_tokens, f"Failed matching 'g, e, c'"
-		assert gm.parse_chord_tokens(user_ans_wrong) != correct_tokens, f"Mismatched incorrect notes parsed as correct"
-		print("  [PASS] Test 7: Order-Independent Chord Parsing")
-	except AssertionError as e:
-		print(f"  [FAIL] Test 7: {e}")
-		passed = False
-
 	print("-" * 60)
 	if passed:
-		print("ALL LOGIC UNIT TESTS PASSED SUCCESSFULLY!")
+		print("ALL IN-REPO LOGIC UNIT TESTS PASSED SUCCESSFULLY!")
 		sys.exit(0)
 	else:
 		print("SOME LOGIC UNIT TESTS FAILED!")

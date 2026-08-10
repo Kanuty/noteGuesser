@@ -29,7 +29,6 @@ var scales_data: Dictionary = {
 }
 
 # Map staff position to note letter for G (Treble) clef
-# Center line (Position 0) is B4
 func get_g_clef_letter(pos: int) -> String:
 	var letters = ["B", "C", "D", "E", "F", "G", "A"]
 	var idx = pos % 7
@@ -38,7 +37,6 @@ func get_g_clef_letter(pos: int) -> String:
 	return letters[idx]
 
 # Map staff position to note letter for F (Bass) clef
-# Center line (Position 0) is D3
 func get_f_clef_letter(pos: int) -> String:
 	var letters = ["D", "E", "F", "G", "A", "B", "C"]
 	var idx = pos % 7
@@ -53,80 +51,89 @@ func get_note_letter(clef: String, pos: int) -> String:
 	else:
 		return get_f_clef_letter(pos)
 
-# Find the scale degree note for a natural letter in the current scale
-func get_scale_accidental_for_letter(letter: String) -> String:
+# Find the scale degree note accidental value: -1 for flat, 1 for sharp, 0 for none
+func get_scale_accidental_value_for_letter(letter: String) -> int:
 	var scale_notes = scales_data.get(current_scale, scales_data["C"])
 	for sn in scale_notes:
-		# Check if the scale note starts with accidental # or b
 		if sn.begins_with("#") and sn.substr(1) == letter:
-			return "sharp"
+			return 1
 		elif sn.begins_with("b") and sn.substr(1) == letter:
-			return "flat"
+			return -1
 		elif sn == letter:
-			return "none"
-	return "none"
+			return 0
+	return 0
 
-# Resolve full note name (with accidental) for a given staff position in the active scale
-func get_scale_note_at_position(clef: String, pos: int) -> String:
+# Convert net accidental value to accidental prefix
+func get_accidental_prefix(net_acc: int) -> String:
+	if net_acc == 2:
+		return "##"
+	elif net_acc == 1:
+		return "#"
+	elif net_acc == -1:
+		return "b"
+	elif net_acc == -2:
+		return "bb"
+	return ""
+
+# Resolve correct note answer for a position given a modifier accidental
+func get_net_note_name(clef: String, pos: int, modifier: String) -> String:
 	var natural_letter = get_note_letter(clef, pos)
-	var acc = get_scale_accidental_for_letter(natural_letter)
-	if acc == "sharp":
-		return "#" + natural_letter
-	elif acc == "flat":
-		return "b" + natural_letter
-	return natural_letter
+	var scale_acc = get_scale_accidental_value_for_letter(natural_letter)
+
+	var mod_val = 0
+	if modifier == "sharp":
+		mod_val = 1
+	elif modifier == "flat":
+		mod_val = -1
+
+	var net_acc = scale_acc + mod_val
+	return get_accidental_prefix(net_acc) + natural_letter
 
 # Resolve chord quality and name for diatonic triad starting on a scale note index
 func resolve_chord_name(root_note: String, scale_degree_idx: int) -> String:
-	# scale_degree_idx is 0 to 6
-	# Diatonic triad qualities in major scale:
-	# 1: Major, 2: Minor, 3: Minor, 4: Major, 5: Major, 6: Minor, 7: Diminished
 	var qualities = ["Major", "Minor", "Minor", "Major", "Major", "Minor", "Diminished"]
 	var quality = qualities[scale_degree_idx]
 	return "%s %s" % [root_note, quality]
 
-# Normalize answers (e.g. '#C' and 'C#', 'bC' and 'Cb', case-insensitive)
+# Normalize answers (handles double sharps/flats and uppercase/lowercase b correctly)
 func normalize_answer(ans: String) -> String:
-	var clean = ans.strip_edges().to_upper()
+	var clean = ans.strip_edges()
 	if clean.length() == 0:
 		return ""
 
-	var is_sharp = false
-	var is_flat = false
+	var sharps = clean.count("#")
+	var flats = clean.count("b")
+
 	var letter = ""
+	for i in range(clean.length()):
+		var c = clean[i].to_upper()
+		if c in ["A", "B", "C", "D", "E", "F", "G"] and clean[i] != "b":
+			letter = c
+			break
 
-	if clean.begins_with("#"):
-		is_sharp = true
-		letter = clean.substr(1)
-	elif clean.ends_with("#"):
-		is_sharp = true
-		letter = clean.substr(0, clean.length() - 1)
-	elif clean.begins_with("B") and clean.length() > 1:
-		is_flat = true
-		letter = clean.substr(1)
-	elif clean.ends_with("B") and clean.length() > 1:
-		is_flat = true
-		letter = clean.substr(0, clean.length() - 1)
-	else:
-		letter = clean
+	if letter == "" and clean.to_upper().contains("B"):
+		letter = "B"
+		flats = max(0, flats - 1)
 
-	letter = letter.strip_edges()
-	if not letter in ["A", "B", "C", "D", "E", "F", "G"]:
-		return clean
+	if letter == "":
+		return clean.to_upper()
 
-	if is_sharp:
-		return "#" + letter
-	elif is_flat:
-		return "b" + letter
-	else:
-		return letter
+	var acc_prefix = ""
+	for j in range(sharps):
+		acc_prefix += "#"
+	for j in range(flats):
+		acc_prefix += "b"
 
-# Parse user input chord string to a list of sorted, normalized tokens
+	return acc_prefix + letter
+
+# Parse user input chord string to a list of sorted, normalized tokens without using RegEx split
 func parse_chord_tokens(ans: String) -> Array:
-	var regex = RegEx.new()
-	regex.compile("[\\s,\\/\\;\\-]+")
+	var clean_str = ans
+	for sep in [",", "/", ";", "-"]:
+		clean_str = clean_str.replace(sep, " ")
+
 	var tokens = []
-	for token in regex.split(ans):
+	for token in clean_str.split(" ", false):
 		var clean = token.strip_edges()
 		if clean != "":
 			tokens.append(normalize_answer(clean))
@@ -144,8 +151,6 @@ func start_new_game(clef: String, difficulty: String) -> void:
 	randomize()
 
 	if current_difficulty == "Single":
-		# Generate 10 single note questions
-		# We can select random positions from -6 to 5 (G) or -6 to 6 (F)
 		var min_pos = -6
 		var max_pos = 5 if clef == "G" else 6
 
@@ -155,30 +160,27 @@ func start_new_game(clef: String, difficulty: String) -> void:
 
 		positions_pool.shuffle()
 
-		# Generate 10 questions
 		for i in range(10):
 			var pos = positions_pool[i % positions_pool.size()]
-			var full_note = get_scale_note_at_position(clef, pos)
-			var acc = "none"
-			if full_note.begins_with("#"):
-				acc = "sharp"
-			elif full_note.begins_with("b"):
-				acc = "flat"
+
+			# Pick a random modifier to add to the note head: none, sharp, or flat
+			var modifiers = ["none", "sharp", "flat"]
+			var modifier = modifiers[randi() % modifiers.size()]
+
+			var full_note = get_net_note_name(clef, pos, modifier)
 
 			history.append({
 				"clef": clef,
 				"position": pos,
-				"accidental": acc,
+				"accidental": modifier, # This determines what is drawn on the note head
 				"correct_answer": full_note,
 				"user_answer": "",
 				"is_correct": false,
-				"chord_notes": [], # empty for single notes
+				"chord_notes": [],
 				"chord_name": ""
 			})
 	else:
 		# Chord mode
-		# Generate 10 diatonic triads
-		# A triad is pos, pos+2, pos+4. To fit on staff (max 6), pos must range from -6 to 2.
 		var positions_pool = []
 		for p in range(-6, 3):
 			positions_pool.append(p)
@@ -188,37 +190,43 @@ func start_new_game(clef: String, difficulty: String) -> void:
 		for i in range(10):
 			var root_pos = positions_pool[i % positions_pool.size()]
 
-			# Generate 3 chord notes
-			var note1 = get_scale_note_at_position(clef, root_pos)
-			var note2 = get_scale_note_at_position(clef, root_pos + 2)
-			var note3 = get_scale_note_at_position(clef, root_pos + 4)
+			# Generate 3 chord note modifiers
+			var modifiers = ["none", "sharp", "flat"]
+			var mod1 = modifiers[randi() % modifiers.size()]
+			var mod2 = modifiers[randi() % modifiers.size()]
+			var mod3 = modifiers[randi() % modifiers.size()]
+
+			var note1 = get_net_note_name(clef, root_pos, mod1)
+			var note2 = get_net_note_name(clef, root_pos + 2, mod2)
+			var note3 = get_net_note_name(clef, root_pos + 4, mod3)
 
 			var c_notes = [
-				{"position": root_pos, "accidental": "sharp" if note1.begins_with("#") else ("flat" if note1.begins_with("b") else "none")},
-				{"position": root_pos + 2, "accidental": "sharp" if note2.begins_with("#") else ("flat" if note2.begins_with("b") else "none")},
-				{"position": root_pos + 4, "accidental": "sharp" if note3.begins_with("#") else ("flat" if note3.begins_with("b") else "none")}
+				{"position": root_pos, "accidental": mod1},
+				{"position": root_pos + 2, "accidental": mod2},
+				{"position": root_pos + 4, "accidental": mod3}
 			]
 
-			# Resolve chord true name:
-			# Find scale degree index of root note letter
-			var root_letter = get_note_letter(clef, root_pos)
-			var full_root = get_scale_note_at_position(clef, root_pos)
+			# Resolve scale degree index of the root note letter in the active scale
 			var scale_notes = scales_data.get(current_scale, scales_data["C"])
+			# Scale notes contains letters with correct accidentals of the scale (e.g. #F)
+			# Find the index that corresponds to note1's base note letter in the scale
+			var root_natural = get_note_letter(clef, root_pos)
+			var root_scale_acc_val = get_scale_accidental_value_for_letter(root_natural)
+			var root_scale_note = get_accidental_prefix(root_scale_acc_val) + root_natural
+
 			var degree_idx = 0
 			for s_idx in range(scale_notes.size()):
-				if scale_notes[s_idx] == full_root:
+				if scale_notes[s_idx] == root_scale_note:
 					degree_idx = s_idx
 					break
 
-			var chord_name = resolve_chord_name(full_root, degree_idx)
-
-			# Correct answer is the 3 notes, e.g. "C, E, G"
+			var chord_name = resolve_chord_name(note1, degree_idx)
 			var correct_ans = "%s, %s, %s" % [note1, note2, note3]
 
 			history.append({
 				"clef": clef,
 				"position": root_pos,
-				"accidental": "none", # unused for chords
+				"accidental": "none",
 				"correct_answer": correct_ans,
 				"user_answer": "",
 				"is_correct": false,
@@ -237,7 +245,6 @@ func submit_answer(ans: String) -> Dictionary:
 		var norm_correct = normalize_answer(q.correct_answer)
 		is_correct = (norm_user == norm_correct)
 	else:
-		# Chord answer matching (order-independent)
 		var user_tokens = parse_chord_tokens(ans)
 		var correct_tokens = []
 		for note in q.notes_list:
