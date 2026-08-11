@@ -59,7 +59,6 @@ func apply_classy_theme(node: Node) -> void:
 
 func _style_hierarchy_colors(n: Node) -> void:
 	var dark_graphite = Color(0.12, 0.12, 0.14, 1.0)
-	var paper_cream = Color(0.965, 0.945, 0.905, 1.0)
 	var metallic_gold = Color(0.95, 0.8, 0.4, 1.0)
 	var metallic_silver = Color(0.85, 0.85, 0.9, 1.0)
 
@@ -74,15 +73,17 @@ func _style_hierarchy_colors(n: Node) -> void:
 
 		n.add_theme_constant_override("outline_size", 2) # Very subtle outline thickness
 
+		# Resolve text color and make the outline exactly 19% darker than the original color
+		var f_color = dark_graphite
 		if is_on_dark:
-			n.add_theme_color_override("outline_color", Color(0.1, 0.1, 0.12, 0.5)) # Translucent dark outline
 			if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
-				n.add_theme_color_override("font_color", metallic_gold) # Warm Metallic Gold
+				f_color = metallic_gold
 			else:
-				n.add_theme_color_override("font_color", metallic_silver) # Metallic Silver
-		else:
-			n.add_theme_color_override("outline_color", Color(1.0, 0.98, 0.95, 0.7)) # Translucent light outline
-			n.add_theme_color_override("font_color", dark_graphite) # Dark Graphite
+				f_color = metallic_silver
+
+		var border_color = Color(f_color.r * 0.81, f_color.g * 0.81, f_color.b * 0.81, f_color.a)
+		n.add_theme_color_override("font_color", f_color)
+		n.add_theme_color_override("outline_color", border_color)
 
 	elif n is Button or n is CheckButton:
 		n.add_theme_color_override("font_color", metallic_silver)
@@ -90,8 +91,10 @@ func _style_hierarchy_colors(n: Node) -> void:
 		n.add_theme_color_override("font_pressed_color", metallic_gold)
 		n.add_theme_color_override("font_focus_color", metallic_silver)
 
-		n.add_theme_constant_override("outline_size", 2) # Subtle outline
-		n.add_theme_color_override("outline_color", Color(0.08, 0.08, 0.1, 0.5)) # Soft drop outline
+		# Button text outlines are set to be exactly 19% darker than their normal silver color
+		n.add_theme_constant_override("outline_size", 2)
+		var btn_border = Color(metallic_silver.r * 0.81, metallic_silver.g * 0.81, metallic_silver.b * 0.81, metallic_silver.a)
+		n.add_theme_color_override("outline_color", btn_border)
 
 	for child in n.get_children():
 		_style_hierarchy_colors(child)

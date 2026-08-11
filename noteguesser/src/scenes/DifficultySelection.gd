@@ -54,14 +54,17 @@ func apply_classy_theme(node: Node) -> void:
 	var style_pressed = style_normal.duplicate()
 	style_pressed.bg_color = Color(0.12, 0.12, 0.15, 0.65)
 
-	# Set Styleboxes for both Button and CheckButton to guarantee 100% UI consistency!
 	theme.set_stylebox("normal", "Button", style_normal)
 	theme.set_stylebox("hover", "Button", style_hover)
 	theme.set_stylebox("pressed", "Button", style_pressed)
 	theme.set_stylebox("focus", "Button", style_normal)
 
+	# CheckButton: To guarantee it never gets transparent on hover, we use a highly opaque background!
+	var style_check_hover = style_hover.duplicate()
+	style_check_hover.bg_color = Color(0.12, 0.12, 0.15, 0.95) # 95% opaque! Definitely not transparent!
+
 	theme.set_stylebox("normal", "CheckButton", style_normal)
-	theme.set_stylebox("hover", "CheckButton", style_hover)
+	theme.set_stylebox("hover", "CheckButton", style_check_hover)
 	theme.set_stylebox("pressed", "CheckButton", style_pressed)
 	theme.set_stylebox("focus", "CheckButton", style_normal)
 
@@ -72,7 +75,6 @@ func apply_classy_theme(node: Node) -> void:
 
 func _style_hierarchy_colors(n: Node) -> void:
 	var dark_graphite = Color(0.12, 0.12, 0.14, 1.0)
-	var paper_cream = Color(0.965, 0.945, 0.905, 1.0)
 	var metallic_gold = Color(0.95, 0.8, 0.4, 1.0)
 	var metallic_silver = Color(0.85, 0.85, 0.9, 1.0)
 
@@ -85,28 +87,30 @@ func _style_hierarchy_colors(n: Node) -> void:
 				break
 			p = p.get_parent()
 
-		var outline_sz = 6 if ("Title" in n.name or "GameOver" in n.name) else 4
-		n.add_theme_constant_override("outline_size", outline_sz)
+		n.add_theme_constant_override("outline_size", 2) # Very subtle outline thickness
 
+		# Resolve text color and make the outline exactly 19% darker than the original color
+		var f_color = dark_graphite
 		if is_on_dark:
-			n.add_theme_color_override("outline_color", dark_graphite) # Thick dark border around light text
 			if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
-				n.add_theme_color_override("font_color", metallic_gold) # Warm Metallic Gold
+				f_color = metallic_gold
 			else:
-				n.add_theme_color_override("font_color", metallic_silver) # Metallic Silver
-		else:
-			n.add_theme_color_override("outline_color", paper_cream) # Thick light border around dark text
-			n.add_theme_color_override("font_color", dark_graphite) # Dark Graphite
+				f_color = metallic_silver
+
+		var border_color = Color(f_color.r * 0.81, f_color.g * 0.81, f_color.b * 0.81, f_color.a)
+		n.add_theme_color_override("font_color", f_color)
+		n.add_theme_color_override("outline_color", border_color)
 
 	elif n is Button or n is CheckButton:
-		# Enforce high-contrast graphite outlines and silver/gold highlights
 		n.add_theme_color_override("font_color", metallic_silver)
 		n.add_theme_color_override("font_hover_color", metallic_gold)
 		n.add_theme_color_override("font_pressed_color", metallic_gold)
 		n.add_theme_color_override("font_focus_color", metallic_silver)
 
-		n.add_theme_constant_override("outline_size", 4)
-		n.add_theme_color_override("outline_color", dark_graphite)
+		# Button text outlines are set to be exactly 19% darker than their normal silver color
+		n.add_theme_constant_override("outline_size", 2)
+		var btn_border = Color(metallic_silver.r * 0.81, metallic_silver.g * 0.81, metallic_silver.b * 0.81, metallic_silver.a)
+		n.add_theme_color_override("outline_color", btn_border)
 
 	for child in n.get_children():
 		_style_hierarchy_colors(child)
