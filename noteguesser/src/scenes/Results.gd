@@ -150,16 +150,13 @@ func _style_hierarchy_colors(n: Node) -> void:
 				break
 			p = p.get_parent()
 
-		n.add_theme_constant_override("outline_size", 2) # Very subtle outline thickness
 
 		if is_on_dark:
-			n.add_theme_color_override("outline_color", Color(0.1, 0.1, 0.12, 0.5)) # Translucent dark outline
 			if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name or "Score" in n.name:
 				n.add_theme_color_override("font_color", metallic_gold) # Warm Metallic Gold
 			else:
 				n.add_theme_color_override("font_color", metallic_silver) # Metallic Silver
 		else:
-			n.add_theme_color_override("outline_color", Color(1.0, 0.98, 0.95, 0.7)) # Translucent light outline
 			n.add_theme_color_override("font_color", dark_graphite) # Dark Graphite
 
 	elif n is Button or n is CheckButton:
@@ -168,8 +165,6 @@ func _style_hierarchy_colors(n: Node) -> void:
 		n.add_theme_color_override("font_pressed_color", metallic_gold)
 		n.add_theme_color_override("font_focus_color", metallic_silver)
 
-		n.add_theme_constant_override("outline_size", 2) # Subtle outline
-		n.add_theme_color_override("outline_color", Color(0.08, 0.08, 0.1, 0.5)) # Soft drop outline
 
 	for child in n.get_children():
 		_style_hierarchy_colors(child)
