@@ -6,6 +6,7 @@ var showing_feedback: bool = false
 @onready var progress_label = $MainLayout/HeaderLayout/ProgressLabel
 @onready var exit_button = $MainLayout/HeaderLayout/ExitButton
 @onready var note_staff = $MainLayout/StaffPanel/StaffContainer/NoteStaff
+@onready var scale_notes_label = $MainLayout/ScaleNotesLabel
 @onready var instruction_label = $MainLayout/InputContainer/InstructionLabel
 @onready var line_edit = $MainLayout/InputContainer/AnswerLayout/LineEdit
 @onready var submit_button = $MainLayout/InputContainer/AnswerLayout/SubmitButton
@@ -31,6 +32,11 @@ func update_question_ui() -> void:
 		return
 
 	progress_label.text = "Question %d / 10  (Scale: %s %s)" % [GameManager.current_question_index + 1, GameManager.current_scale, GameManager.current_scale_type]
+
+	# Format and display the active scale notes dynamically as an educational guide!
+	var scale_notes = GameManager.get_active_scale_notes()
+	var scale_str = " - ".join(scale_notes)
+	scale_notes_label.text = "Scale Notes: " + scale_str
 
 	# Update key signature scale name
 	note_staff.scale_name = GameManager.current_scale
@@ -91,25 +97,35 @@ func _submit_answer(ans: String) -> void:
 	else:
 		AudioManager.play_chord_sound(current_question.clef, current_question.chord_notes)
 
-	# Configure feedback text outlines for absolute legibility
+	# Success (Green) and Error (Red) feedback labels are highly saturated and bordered with a clear, 19% darker outline
+	var g_color = Color(0.1, 0.85, 0.3, 1.0) # Saturated Neon Emerald
+	var r_color = Color(0.95, 0.2, 0.3, 1.0) # Saturated Neon Crimson
+
 	feedback_label.add_theme_constant_override("outline_size", 6)
-	feedback_label.add_theme_color_override("outline_color", Color(0.12, 0.12, 0.14, 1.0)) # Dark graphite outline
 
 	if GameManager.current_difficulty == "Single":
 		if result.is_correct:
 			feedback_label.text = "CORRECT!"
-			feedback_label.add_theme_color_override("font_color", Color(0.1, 0.85, 0.3, 1.0)) # Highly saturated Neon Emerald
+			feedback_label.add_theme_color_override("font_color", g_color)
+			var border_g = Color(g_color.r * 0.81, g_color.g * 0.81, g_color.b * 0.81, g_color.a)
+			feedback_label.add_theme_color_override("outline_color", border_g)
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct answer was: %s" % result.correct_answer
-			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.2, 0.3, 1.0)) # Highly saturated Neon Crimson
+			feedback_label.add_theme_color_override("font_color", r_color)
+			var border_r = Color(r_color.r * 0.81, r_color.g * 0.81, r_color.b * 0.81, r_color.a)
+			feedback_label.add_theme_color_override("outline_color", border_r)
 	else:
 		# Chord feedback revealing the true name of that chord!
 		if result.is_correct:
 			feedback_label.text = "CORRECT!\nYou identified the notes %s,\nwhich form a %s chord!" % [result.correct_answer, result.chord_name]
-			feedback_label.add_theme_color_override("font_color", Color(0.1, 0.85, 0.3, 1.0))
+			feedback_label.add_theme_color_override("font_color", g_color)
+			var border_g = Color(g_color.r * 0.81, g_color.g * 0.81, g_color.b * 0.81, g_color.a)
+			feedback_label.add_theme_color_override("outline_color", border_g)
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct notes were: %s\nThese notes form a %s chord." % [result.correct_answer, result.chord_name]
-			feedback_label.add_theme_color_override("font_color", Color(0.95, 0.2, 0.3, 1.0))
+			feedback_label.add_theme_color_override("font_color", r_color)
+			var border_r = Color(r_color.r * 0.81, r_color.g * 0.81, r_color.b * 0.81, r_color.a)
+			feedback_label.add_theme_color_override("outline_color", border_r)
 
 	next_button.grab_focus.call_deferred()
 
@@ -160,7 +176,6 @@ func apply_classy_theme(node: Node) -> void:
 
 func _style_hierarchy_colors(n: Node) -> void:
 	var dark_graphite = Color(0.12, 0.12, 0.14, 1.0)
-	var paper_cream = Color(0.965, 0.945, 0.905, 1.0)
 	var metallic_gold = Color(0.95, 0.8, 0.4, 1.0)
 	var metallic_silver = Color(0.85, 0.85, 0.9, 1.0)
 
@@ -173,18 +188,19 @@ func _style_hierarchy_colors(n: Node) -> void:
 				break
 			p = p.get_parent()
 
-		var outline_sz = 6 if ("Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name) else 4
-		n.add_theme_constant_override("outline_size", outline_sz)
+		n.add_theme_constant_override("outline_size", 2) # Very subtle outline thickness
 
+		# Resolve text color and make the outline exactly 19% darker than the original color
+		var f_color = dark_graphite
 		if is_on_dark:
-			n.add_theme_color_override("outline_color", dark_graphite) # Thick dark border around light text
 			if "Title" in n.name or "GameOver" in n.name or "Progress" in n.name or "Header" in n.name:
-				n.add_theme_color_override("font_color", metallic_gold) # Warm Metallic Gold
+				f_color = metallic_gold
 			else:
-				n.add_theme_color_override("font_color", metallic_silver) # Metallic Silver
-		else:
-			n.add_theme_color_override("outline_color", paper_cream) # Thick light border around dark text
-			n.add_theme_color_override("font_color", dark_graphite) # Dark Graphite
+				f_color = metallic_silver
+
+		var border_color = Color(f_color.r * 0.81, f_color.g * 0.81, f_color.b * 0.81, f_color.a)
+		n.add_theme_color_override("font_color", f_color)
+		n.add_theme_color_override("outline_color", border_color)
 
 	elif n is Button or n is CheckButton:
 		n.add_theme_color_override("font_color", metallic_silver)
@@ -192,8 +208,10 @@ func _style_hierarchy_colors(n: Node) -> void:
 		n.add_theme_color_override("font_pressed_color", metallic_gold)
 		n.add_theme_color_override("font_focus_color", metallic_silver)
 
-		n.add_theme_constant_override("outline_size", 4)
-		n.add_theme_color_override("outline_color", dark_graphite)
+		# Button text outlines are set to be exactly 19% darker than their normal silver color
+		n.add_theme_constant_override("outline_size", 2)
+		var btn_border = Color(metallic_silver.r * 0.81, metallic_silver.g * 0.81, metallic_silver.b * 0.81, metallic_silver.a)
+		n.add_theme_color_override("outline_color", btn_border)
 
 	for child in n.get_children():
 		_style_hierarchy_colors(child)

@@ -73,6 +73,13 @@ accidental = "none"
 line_color = Color(0.121569, 0.121569, 0.141176, 1)
 line_spacing = 20.0
 
+[node name="ScaleNotesLabel" type="Label" parent="MainLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.121569, 0.121569, 0.141176, 1)
+theme_override_font_sizes/font_size = 18
+text = "Scale Degrees: C - D - E - F - G - A - B"
+horizontal_alignment = 1
+
 [node name="InputContainer" type="VBoxContainer" parent="MainLayout"]
 layout_mode = 2
 theme_override_constants/separation = 10
