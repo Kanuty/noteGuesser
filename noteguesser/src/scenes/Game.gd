@@ -101,31 +101,22 @@ func _submit_answer(ans: String) -> void:
 	var g_color = Color(0.1, 0.85, 0.3, 1.0) # Saturated Neon Emerald
 	var r_color = Color(0.95, 0.2, 0.3, 1.0) # Saturated Neon Crimson
 
-	feedback_label.add_theme_constant_override("outline_size", 6)
 
 	if GameManager.current_difficulty == "Single":
 		if result.is_correct:
 			feedback_label.text = "CORRECT!"
 			feedback_label.add_theme_color_override("font_color", g_color)
-			var border_g = Color(g_color.r * 0.81, g_color.g * 0.81, g_color.b * 0.81, g_color.a)
-			feedback_label.add_theme_color_override("outline_color", border_g)
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct answer was: %s" % result.correct_answer
 			feedback_label.add_theme_color_override("font_color", r_color)
-			var border_r = Color(r_color.r * 0.81, r_color.g * 0.81, r_color.b * 0.81, r_color.a)
-			feedback_label.add_theme_color_override("outline_color", border_r)
 	else:
 		# Chord feedback revealing the true name of that chord!
 		if result.is_correct:
 			feedback_label.text = "CORRECT!\nYou identified the notes %s,\nwhich form a %s chord!" % [result.correct_answer, result.chord_name]
 			feedback_label.add_theme_color_override("font_color", g_color)
-			var border_g = Color(g_color.r * 0.81, g_color.g * 0.81, g_color.b * 0.81, g_color.a)
-			feedback_label.add_theme_color_override("outline_color", border_g)
 		else:
 			feedback_label.text = "INCORRECT!\nThe correct notes were: %s\nThese notes form a %s chord." % [result.correct_answer, result.chord_name]
 			feedback_label.add_theme_color_override("font_color", r_color)
-			var border_r = Color(r_color.r * 0.81, r_color.g * 0.81, r_color.b * 0.81, r_color.a)
-			feedback_label.add_theme_color_override("outline_color", border_r)
 
 	next_button.grab_focus.call_deferred()
 
@@ -188,7 +179,6 @@ func _style_hierarchy_colors(n: Node) -> void:
 				break
 			p = p.get_parent()
 
-		n.add_theme_constant_override("outline_size", 2) # Very subtle outline thickness
 
 		# Resolve text color and make the outline exactly 19% darker than the original color
 		var f_color = dark_graphite
@@ -198,9 +188,7 @@ func _style_hierarchy_colors(n: Node) -> void:
 			else:
 				f_color = metallic_silver
 
-		var border_color = Color(f_color.r * 0.81, f_color.g * 0.81, f_color.b * 0.81, f_color.a)
 		n.add_theme_color_override("font_color", f_color)
-		n.add_theme_color_override("outline_color", border_color)
 
 	elif n is Button or n is CheckButton:
 		n.add_theme_color_override("font_color", metallic_silver)
@@ -209,9 +197,6 @@ func _style_hierarchy_colors(n: Node) -> void:
 		n.add_theme_color_override("font_focus_color", metallic_silver)
 
 		# Button text outlines are set to be exactly 19% darker than their normal silver color
-		n.add_theme_constant_override("outline_size", 2)
-		var btn_border = Color(metallic_silver.r * 0.81, metallic_silver.g * 0.81, metallic_silver.b * 0.81, metallic_silver.a)
-		n.add_theme_color_override("outline_color", btn_border)
 
 	for child in n.get_children():
 		_style_hierarchy_colors(child)
