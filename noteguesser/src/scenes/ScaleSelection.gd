@@ -1,5 +1,7 @@
 extends Control
 
+const RecommendHighlight = preload("res://src/components/RecommendHighlight.gd")
+
 func _ready() -> void:
 	$MainLayout/BackButton.pressed.connect(_on_back_pressed)
 
@@ -10,6 +12,9 @@ func _ready() -> void:
 			btn.pressed.connect(_on_root_pressed.bind(btn.text))
 
 	apply_classy_theme(self)
+
+	# Dynamically add first-time recommendation glowing highlight to C Scale Root button!
+	RecommendHighlight.add_to($MainLayout/GridContainer/C)
 
 func _on_root_pressed(root_name: String) -> void:
 	# Store selected root note

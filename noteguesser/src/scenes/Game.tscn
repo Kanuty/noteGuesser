@@ -88,30 +88,103 @@ alignment = 1
 [node name="InstructionLabel" type="Label" parent="MainLayout/InputContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.2, 0.25, 1)
-theme_override_font_sizes/font_size = 15
-text = "Rules: Type A, B, C, D, E, F, G.
-For sharp notes answer should start with # (e.g. #F).
-For flat notes answer should start with b (e.g. bB)."
+theme_override_font_sizes/font_size = 14
+text = "Select a modifier, then press a letter note to enter. For chords, enter multiple notes."
 horizontal_alignment = 1
 
-[node name="AnswerLayout" type="HBoxContainer" parent="MainLayout/InputContainer"]
+[node name="DisplayLayout" type="HBoxContainer" parent="MainLayout/InputContainer"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 10
 alignment = 1
 
-[node name="LineEdit" type="LineEdit" parent="MainLayout/InputContainer/AnswerLayout"]
+[node name="LineEdit" type="LineEdit" parent="MainLayout/InputContainer/DisplayLayout"]
 custom_minimum_size = Vector2(240, 45)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-placeholder_text = "Type answer..."
+placeholder_text = "(Empty)"
 alignment = 1
-max_length = 24
+editable = false
 
-[node name="SubmitButton" type="Button" parent="MainLayout/InputContainer/AnswerLayout"]
-custom_minimum_size = Vector2(110, 45)
+[node name="DeleteButton" type="Button" parent="MainLayout/InputContainer/DisplayLayout"]
+custom_minimum_size = Vector2(60, 45)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Del"
+
+[node name="SubmitButton" type="Button" parent="MainLayout/InputContainer/DisplayLayout"]
+custom_minimum_size = Vector2(100, 45)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Submit"
+
+[node name="ModifierRow" type="HBoxContainer" parent="MainLayout/InputContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="DoubleFlatBtn" type="Button" parent="MainLayout/InputContainer/ModifierRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "bb"
+
+[node name="FlatBtn" type="Button" parent="MainLayout/InputContainer/ModifierRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "b"
+
+[node name="NaturalBtn" type="Button" parent="MainLayout/InputContainer/ModifierRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "♮"
+
+[node name="SharpBtn" type="Button" parent="MainLayout/InputContainer/ModifierRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "#"
+
+[node name="DoubleSharpBtn" type="Button" parent="MainLayout/InputContainer/ModifierRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "##"
+
+[node name="LetterRow" type="HBoxContainer" parent="MainLayout/InputContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ABtn" type="Button" parent="MainLayout/InputContainer/LetterRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "A"
+
+[node name="BBtn" type="Button" parent="MainLayout/InputContainer/LetterRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "B"
+
+[node name="CBtn" type="Button" parent="MainLayout/InputContainer/LetterRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "C"
+
+[node name="DBtn" type="Button" parent="MainLayout/InputContainer/LetterRow"]
+custom_minimum_size = Vector2(45, 45)
+text = "D"
+
+[node name="EBtn" type="Button" parent="MainLayout/InputContainer/LetterRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "E"
+
+[node name="FBtn" type="Button" parent="MainLayout/InputContainer/LetterRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "F"
+
+[node name="GBtn" type="Button" parent="MainLayout/InputContainer/LetterRow"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+text = "G"
 
 [node name="FeedbackPanel" type="PanelContainer" parent="MainLayout"]
 custom_minimum_size = Vector2(380, 110)

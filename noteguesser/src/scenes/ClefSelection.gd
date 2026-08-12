@@ -1,11 +1,16 @@
 extends Control
 
+const RecommendHighlight = preload("res://src/components/RecommendHighlight.gd")
+
 func _ready() -> void:
 	$CenterContainer/VBoxContainer/GClefButton.pressed.connect(_on_g_clef_pressed)
 	$CenterContainer/VBoxContainer/FClefButton.pressed.connect(_on_f_clef_pressed)
 	$CenterContainer/VBoxContainer/BackButton.pressed.connect(_on_back_pressed)
 
 	apply_classy_theme(self)
+
+	# Dynamically add first-time recommendation glowing highlight to G Clef button!
+	RecommendHighlight.add_to($CenterContainer/VBoxContainer/GClefButton)
 
 func _on_g_clef_pressed() -> void:
 	GameManager.current_clef = "G"

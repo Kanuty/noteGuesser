@@ -1,5 +1,7 @@
 extends Control
 
+const RecommendHighlight = preload("res://src/components/RecommendHighlight.gd")
+
 var selected_type: String = "Major"
 
 @onready var desc_title_label = $MainLayout/HBoxContainer/DescPanel/VBoxContainer/ScaleTitle
@@ -19,6 +21,9 @@ func _ready() -> void:
 
 	update_description_panel()
 	apply_classy_theme(self)
+
+	# Dynamically highlight Major Scale button (the first child/button in the grid list)
+	RecommendHighlight.add_to($MainLayout/HBoxContainer/ScrollContainer/ScaleGrid/Major)
 
 func _on_scale_type_pressed(type_name: String) -> void:
 	selected_type = type_name
